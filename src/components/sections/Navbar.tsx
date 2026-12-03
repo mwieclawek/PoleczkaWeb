@@ -17,6 +17,7 @@ const navLinks = [
   { label: "O nas", href: "/#about" },
   { label: "Menu", href: "/#menu" },
   { label: "Oferta wigilijna", href: "/oferta-wigilijna", isFestive: true },
+  { label: "Garmażerka świąteczna", href: "/garmazerka-swiateczna", isFestive: true },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
 ];
@@ -62,13 +63,13 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-8 md:flex">
-          <ul className="flex items-center gap-8">
+        <div className="hidden items-center gap-5 xl:gap-8 lg:flex">
+          <ul className="flex items-center gap-5 xl:gap-8">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="relative text-base font-semibold tracking-wide transition-colors after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:transition-all hover:after:w-full text-[#960C3F] hover:text-[#CA5254] after:bg-[#960C3F]"
+                  className="relative whitespace-nowrap text-sm xl:text-base font-semibold tracking-wide transition-colors after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:transition-all hover:after:w-full text-[#960C3F] hover:text-[#CA5254] after:bg-[#960C3F]"
                 >
                   {link.label}
                 </Link>
@@ -79,14 +80,14 @@ export default function Navbar() {
           {/* Reservation button */}
           <button
             onClick={openModal}
-            className="inline-flex h-10 items-center justify-center rounded-full px-7 text-sm font-semibold transition-all bg-[#960C3F] text-[#FFFDF6] shadow-md shadow-[#960C3F]/20 hover:bg-[#CA5254] hover:shadow-lg"
+            className="inline-flex h-10 shrink-0 whitespace-nowrap items-center justify-center rounded-full px-6 xl:px-7 text-sm font-semibold transition-all bg-[#960C3F] text-[#FFFDF6] shadow-md shadow-[#960C3F]/20 hover:bg-[#CA5254] hover:shadow-lg"
           >
             Zarezerwuj stolik
           </button>
         </div>
 
         {/* Mobile nav */}
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               render={

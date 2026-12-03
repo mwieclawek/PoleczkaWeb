@@ -171,18 +171,27 @@ export default function HeroClient({
           </button>
         </motion.div>
 
-        {/* Link do oferty wigilijnej poniżej przycisków */}
+        {/* Linki do ofert świątecznych poniżej przycisków */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 1.1 }}
-          className="mt-6"
+          className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5"
         >
           <Link
             href="/oferta-wigilijna"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#960C3F] underline underline-offset-4 decoration-[#960C3F]/40 hover:text-[#CA5254] hover:decoration-[#CA5254] transition-colors"
           >
             Zobacz ofertę wigilijną 2026 &rarr;
+          </Link>
+          <span aria-hidden="true" className="hidden sm:inline text-[#D9A261]">
+            ·
+          </span>
+          <Link
+            href="/garmazerka-swiateczna"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#960C3F] underline underline-offset-4 decoration-[#960C3F]/40 hover:text-[#CA5254] hover:decoration-[#CA5254] transition-colors"
+          >
+            Garmażerka świąteczna 2026 &rarr;
           </Link>
         </motion.div>
       </div>

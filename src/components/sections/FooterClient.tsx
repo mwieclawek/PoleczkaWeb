@@ -62,6 +62,7 @@ const navLinks = [
   { label: "O nas", href: "/#about" },
   { label: "Menu", href: "/#menu" },
   { label: "Oferta wigilijna 2026", href: "/oferta-wigilijna" },
+  { label: "Garmażerka świąteczna 2026", href: "/garmazerka-swiateczna" },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
 ];

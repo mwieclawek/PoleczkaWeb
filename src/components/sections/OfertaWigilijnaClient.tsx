@@ -13,6 +13,8 @@ import {
   Cake,
   Flame,
   Salad,
+  Users,
+  Wine,
 } from "lucide-react";
 
 type PackageId = "standard" | "biesiada";
@@ -73,7 +75,7 @@ const packages: PackageData[] = [
           "Krokiety z kapustą i grzybami",
           "Krokiety z mięsem i kapustą",
           "Gołąbki z mięsem z sosem pomidorowym lub grzybowym",
-          "Gołąbki vege z sosem pomidorowym lub grzybowym",
+          "Gołąbki wege z sosem pomidorowym lub grzybowym",
           "Ryba po grecku z pieczonymi ziemniakami",
           "Polędwiczka wieprzowa w sosie chrzanowym z kluskami śląskimi",
           "Polędwiczka wieprzowa w sosie z zielonego pieprzu z kluskami śląskimi",
@@ -115,7 +117,7 @@ const packages: PackageData[] = [
       },
       {
         title: "Napoje",
-        rule: "Wybierz 2 szt.",
+        rule: "Wybierz 2 szt. · Możliwość alkoholu (piwo i wino) po uzgodnieniu",
         icon: <Coffee className="w-5 h-5 text-[#D9A261]" />,
         servingType: "jednoporcjowo",
         items: [
@@ -158,7 +160,7 @@ const packages: PackageData[] = [
           "Krokiety z kapustą i grzybami",
           "Krokiety z mięsem i kapustą",
           "Gołąbki z mięsem z sosem pomidorowym lub grzybowym",
-          "Gołąbki vege z sosem pomidorowym lub grzybowym",
+          "Gołąbki wege z sosem pomidorowym lub grzybowym",
           "Ryba po grecku",
           "Polędwiczka wieprzowa w sosie chrzanowym",
           "Polędwiczka wieprzowa w sosie z zielonego pieprzu",
@@ -234,7 +236,7 @@ const packages: PackageData[] = [
       },
       {
         title: "Napoje",
-        rule: "Wybierz 2 szt.",
+        rule: "Wybierz 2 szt. · Możliwość alkoholu (piwo i wino) po uzgodnieniu",
         icon: <Coffee className="w-5 h-5 text-[#D9A261]" />,
         servingType: "jednoporcjowo",
         items: [
@@ -484,7 +486,7 @@ export default function OfertaWigilijnaClient() {
         })}
       </section>
 
-      {/* Organization Info - 2 cards without alcohol */}
+      {/* Organization Info */}
       <section className="py-14 md:py-20 bg-white border-y border-[#960C3F]/10">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="text-center mb-12">
@@ -496,8 +498,20 @@ export default function OfertaWigilijnaClient() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center flex flex-col items-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] flex items-center justify-center mx-auto mb-4">
+                <Users className="w-6 h-6 text-[#D9A261]" />
+              </div>
+              <h4 className="font-heading font-bold text-xl text-[#960C3F] mb-3">
+                Wielkość grupy
+              </h4>
+              <p className="text-sm text-[#960C3F]/75 leading-relaxed">
+                Oferta skierowana jest do grup liczących co najmniej 10 osób. Jeśli planujesz spotkanie w mniejszym gronie, skontaktuj się z nami – sprawdzimy dostępne możliwości.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center flex flex-col items-center">
               <div className="w-12 h-12 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] flex items-center justify-center mx-auto mb-4">
                 <Utensils className="w-6 h-6 text-[#D9A261]" />
               </div>
@@ -509,7 +523,7 @@ export default function OfertaWigilijnaClient() {
               </p>
             </div>
 
-            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center">
+            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center flex flex-col items-center">
               <div className="w-12 h-12 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] flex items-center justify-center mx-auto mb-4">
                 <Salad className="w-6 h-6 text-[#D9A261]" />
               </div>
@@ -518,6 +532,18 @@ export default function OfertaWigilijnaClient() {
               </h4>
               <p className="text-sm text-[#960C3F]/75 leading-relaxed">
                 Poinformuj nas z wyprzedzeniem o diecie wegetariańskiej, wegańskiej, bezglutenowej czy alergiach – chętnie przygotujemy dedykowane porcje.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center flex flex-col items-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] flex items-center justify-center mx-auto mb-4">
+                <Wine className="w-6 h-6 text-[#D9A261]" />
+              </div>
+              <h4 className="font-heading font-bold text-xl text-[#960C3F] mb-3">
+                Alkohol (piwo i wino)
+              </h4>
+              <p className="text-sm text-[#960C3F]/75 leading-relaxed">
+                Istnieje możliwość zamówienia alkoholu – piwa oraz wina – po wcześniejszym uzgodnieniu szczegółów podczas rezerwacji.
               </p>
             </div>
           </div>

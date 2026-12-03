@@ -29,6 +29,7 @@ class NumberedCanvas(canvas.Canvas):
 
     def save(self):
         num_pages = len(self._saved_page_states)
+        print(f"Total pages generated: {num_pages}")
         for state in self._saved_page_states:
             self.__dict__.update(state)
             self.draw_page_decorations(num_pages)
@@ -61,8 +62,8 @@ def build_pdf():
         pagesize=A4,
         leftMargin=36,
         rightMargin=36,
-        topMargin=36,
-        bottomMargin=36
+        topMargin=28,
+        bottomMargin=30
     )
 
     styles = getSampleStyleSheet()
@@ -110,19 +111,19 @@ def build_pdf():
         parent=styles['Normal'],
         fontName=FONT_BOLD,
         fontSize=10.5,
-        leading=14,
+        leading=13,
         textColor=gold_color,
-        spaceAfter=8
+        spaceAfter=4
     )
 
     category_title = ParagraphStyle(
         'CatTitle',
         parent=styles['Normal'],
         fontName=FONT_BOLD,
-        fontSize=10,
-        leading=13,
+        fontSize=9.5,
+        leading=11.5,
         textColor=primary_color,
-        spaceBefore=5,
+        spaceBefore=3,
         spaceAfter=1
     )
 
@@ -130,18 +131,18 @@ def build_pdf():
         'CatRule',
         parent=styles['Normal'],
         fontName=FONT_ITALIC,
-        fontSize=8.5,
-        leading=11,
+        fontSize=8.2,
+        leading=10,
         textColor=muted_text,
-        spaceAfter=2
+        spaceAfter=1
     )
 
     item_style = ParagraphStyle(
         'ItemStyle',
         parent=styles['Normal'],
         fontName=FONT_REGULAR,
-        fontSize=8.5,
-        leading=11,
+        fontSize=8.0,
+        leading=9.3,
         textColor=dark_text,
         leftIndent=10,
         firstLineIndent=-10
@@ -155,7 +156,18 @@ def build_pdf():
         leading=12,
         textColor=primary_color,
         alignment=1,
-        spaceBefore=10
+        spaceBefore=4
+    )
+
+    group_info_style = ParagraphStyle(
+        'GroupInfo',
+        parent=styles['Normal'],
+        fontName=FONT_ITALIC,
+        fontSize=8.5,
+        leading=11,
+        textColor=muted_text,
+        alignment=1,
+        spaceAfter=4
     )
 
     story = []
@@ -163,7 +175,8 @@ def build_pdf():
     # Header
     story.append(Paragraph("Bistro Poleczka", title_style))
     story.append(Paragraph("Oferta Wigilia 2026", subtitle_style))
-    story.append(HRFlowable(width="100%", thickness=1.5, color=gold_color, spaceBefore=0, spaceAfter=8))
+    story.append(Paragraph("Oferta skierowana do grup co najmniej 10 osób. W przypadku mniejszej grupy prosimy o kontakt w celu sprawdzenia dostępności.", group_info_style))
+    story.append(HRFlowable(width="100%", thickness=1.5, color=gold_color, spaceBefore=2, spaceAfter=8))
 
     # --- PAKIET 1: SPOTKANIE WIGILIJNE ---
     story.append(Paragraph("Spotkanie Wigilijne", pkg_header_style))
@@ -192,7 +205,7 @@ def build_pdf():
         "5) Krokiety z kapustą i grzybami",
         "6) Krokiety z mięsem i kapustą",
         "7) Gołąbki z mięsem z sosem pomidorowym lub grzybowym",
-        "8) Gołąbki vege z sosem pomidorowym lub grzybowym",
+        "8) Gołąbki wege z sosem pomidorowym lub grzybowym",
         "9) Ryba po grecku z pieczonymi ziemniakami",
         "10) Polędwiczka wieprzowa w sosie chrzanowym z kluskami śląskimi",
         "11) Polędwiczka wieprzowa w sosie z zielonego pieprzu z kluskami śląskimi",
@@ -230,7 +243,7 @@ def build_pdf():
 
     # Napoje
     story.append(Paragraph("Napoje", category_title))
-    story.append(Paragraph("Wybierz 2 szt.:", category_rule))
+    story.append(Paragraph("Wybierz 2 szt. (możliwość alkoholu – piwo i wino – po uzgodnieniu):", category_rule))
     for nap in ["1) Kompot", "2) Kompot z suszu", "3) Woda z cytryną", "4) Kawa / herbata"]:
         story.append(Paragraph(nap, item_style))
 
@@ -264,7 +277,7 @@ def build_pdf():
         "5) Krokiety z kapustą i grzybami",
         "6) Krokiety z mięsem i kapustą",
         "7) Gołąbki z mięsem z sosem pomidorowym lub grzybowym",
-        "8) Gołąbki vege z sosem pomidorowym lub grzybowym",
+        "8) Gołąbki wege z sosem pomidorowym lub grzybowym",
         "9) Ryba po grecku",
         "10) Polędwiczka wieprzowa w sosie chrzanowym",
         "11) Polędwiczka wieprzowa w sosie z zielonego pieprzu",
@@ -315,12 +328,12 @@ def build_pdf():
 
     # Napoje
     story.append(Paragraph("Napoje", category_title))
-    story.append(Paragraph("Wybierz 2 szt.:", category_rule))
+    story.append(Paragraph("Wybierz 2 szt. (możliwość alkoholu – piwo i wino – po uzgodnieniu):", category_rule))
     for nap in ["1) Kompot", "2) Kompot z suszu", "3) Woda z cytryną", "4) Kawa / herbata"]:
         story.append(Paragraph(nap, item_style))
 
-    story.append(Spacer(1, 10))
-    story.append(HRFlowable(width="100%", thickness=0.8, color=gold_color, spaceBefore=4, spaceAfter=6))
+    story.append(Spacer(1, 4))
+    story.append(HRFlowable(width="100%", thickness=0.8, color=gold_color, spaceBefore=2, spaceAfter=4))
     story.append(Paragraph("W celu zapytania o ofertę lub rezerwacji prosimy o kontakt mailowy: <b>kontakt@bistropoleczka.pl</b> lub telefoniczny: <b>71 880 87 08</b>", contact_info_style))
 
     doc.build(story, canvasmaker=NumberedCanvas)
