@@ -5,15 +5,18 @@ import { trackEvent } from "@/lib/analytics";
 import { formatIngredients } from "@/lib/opening-hours";
 
 export interface MenuItemData {
+  _key?: string;
   id?: string;
   name: string;
   description: string;
   price?: number;
   highlighted?: boolean;
+  featuredInShowcase?: boolean;
   imageUrl?: string;
 }
 
 export interface MenuCategory {
+  _key?: string;
   key: string;
   label: string;
   items: MenuItemData[];
@@ -23,11 +26,20 @@ export interface MenuSectionData {
   seasonTag?: string;
   title?: string;
   description?: string;
+  featuredTitle?: string;
+  featuredSubtitle?: string;
+  dietaryNote?: string;
+  packagingNote?: string;
   categories?: MenuCategory[];
   footerNote?: string;
 }
 
-export const defaultMenuSectionData: Required<MenuSectionData> = {
+export const defaultMenuSectionData: Required<
+  Pick<
+    MenuSectionData,
+    "seasonTag" | "title" | "description" | "categories" | "footerNote"
+  >
+> = {
   seasonTag: "Sezon: Jesień 2026",
   title: "Menu Jesienne",
   description: "",
@@ -238,7 +250,7 @@ export default function MenuSectionClient({
 }: {
   initialData: MenuSectionData | null;
 }) {
-  const data: Required<MenuSectionData> = {
+  const data = {
     seasonTag: initialData?.seasonTag?.trim() || defaultMenuSectionData.seasonTag,
     title: initialData?.title?.trim() || defaultMenuSectionData.title,
     description:
@@ -356,17 +368,16 @@ export default function MenuSectionClient({
                   const isActive = activeCategoryKey === catKey;
                   return (
                     <li
-                      key={catKey}
+                      key={cat._key || catKey}
                       className="border-b border-[var(--border-hairline)]"
                     >
                       <a
                         href={`#menu-${catKey}`}
                         onClick={() => setActiveCategoryKey(catKey)}
-                        className={`flex items-center justify-between py-3 text-sm transition-colors ${
-                          isActive
+                        className={`flex items-center justify-between py-3 text-sm transition-colors ${isActive
                             ? "font-medium text-[var(--text-ink)]"
                             : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
-                        }`}
+                          }`}
                       >
                         <span>{cat.label}</span>
                         {isActive && (
@@ -391,7 +402,7 @@ export default function MenuSectionClient({
                 const catKey = getCategoryKey(cat);
                 return (
                   <a
-                    key={catKey}
+                    key={cat._key || catKey}
                     href={`#menu-${catKey}`}
                     className="text-sm font-medium text-[var(--text-ink)] underline underline-offset-4 decoration-[var(--border-strong)]"
                   >
@@ -404,11 +415,12 @@ export default function MenuSectionClient({
             {/* Editorial notes */}
             <div className="mt-7 space-y-2 border-t border-[var(--border-hairline)] pt-5 text-xs leading-relaxed text-[var(--text-muted)]">
               <p>
-                Wybrane dania przygotowujemy również w wersji wegetariańskiej i
-                wegańskiej — zapytajcie obsługę o szczegóły i alergeny.
+                {initialData?.dietaryNote?.trim() ||
+                  "Wybrane dania przygotowujemy również w wersji wegetariańskiej - zapytajcie obsługę o szczegóły i alergeny."}
               </p>
               <p>
-                Do zamówień na wynos doliczana jest opłata za opakowanie.
+                {initialData?.packagingNote?.trim() ||
+                  "Do zamówień na wynos doliczana jest opłata za opakowanie."}
               </p>
               {data.footerNote && <p>{data.footerNote}</p>}
             </div>
@@ -421,18 +433,18 @@ export default function MenuSectionClient({
                 const catKey = getCategoryKey(cat);
                 return (
                   <div
-                    key={catKey}
+                    key={cat._key || catKey}
                     id={`menu-${catKey}`}
                     className="scroll-mt-24"
                   >
-                    <h3 className="font-heading text-2xl font-medium leading-[1.1] tracking-[-0.015em] text-[var(--text-ink)] border-b border-[#1F191A]/20 pb-2.5 mb-2">
+                    <h3 className="font-heading text-2xl font-medium leading-[1.1] tracking-[-0.015em] text-[var(--text-ink)] border-b border-[#5D0B29]/20 pb-2.5 mb-2">
                       {cat.label}
                     </h3>
 
                     <div>
                       {cat.items?.map((item, idx) => (
                         <div
-                          key={`${item.name}-${idx}`}
+                          key={item._key || `${item.name}-${idx}`}
                           className="border-b border-[var(--border-hairline)] py-3.5"
                         >
                           <div className="flex items-baseline justify-between gap-4">

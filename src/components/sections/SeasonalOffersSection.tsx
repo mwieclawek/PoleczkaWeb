@@ -21,7 +21,7 @@ const SEASONAL_VARIANTS = [
   {
     name: "Garmażerka wigilijna na wynos",
     details:
-      "Barszcz wege, gołąbki, krokiety, mięsa pieczone, pasztet, sałatki, śledzie · Zamów do 14.12, odbiór 23.12 do 18:00",
+      "Barszcz wege, gołąbki, krokiety, mięsa pieczone, pasztet, sałatki, śledzie · Zamów do 17.12, odbiór 23.12 do 18:00",
     price: "od 13 zł / szt.",
     href: "/garmazerka-swiateczna",
     linkLabel: "Pełny cennik",

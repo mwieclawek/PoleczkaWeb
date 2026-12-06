@@ -60,14 +60,14 @@ function formatTelHref(phone: string): string {
 function renderEmailShell({
   badge,
   heading,
-  accentColor,
+  dotColor,
   bodyHtml,
   venuePhone,
   replyTo,
 }: {
   badge: string;
   heading: string;
-  accentColor: string;
+  dotColor: string;
   bodyHtml: string;
   venuePhone: string;
   replyTo: string;
@@ -85,43 +85,44 @@ function renderEmailShell({
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${safeHeading}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#FFFDF6;font-family:'Open Sans',Arial,Helvetica,sans-serif;color:#2D1A22;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFDF6;padding:24px 12px;">
+<body style="margin:0;padding:0;background-color:#FFFCF5;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#5D0B29;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFCF5;padding:32px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#FFFFFF;border:1px solid rgba(150,12,63,0.18);border-radius:16px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#FFFFFF;border:1px solid #E6DDD0;border-radius:4px;overflow:hidden;">
           <tr>
-            <td align="center" style="padding:28px 24px 20px;background-color:#FFFDF6;border-bottom:1px solid rgba(150,12,63,0.12);">
-              <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#D9A261;">
-                Kuchnia Polska &middot; Wrocław
+            <td align="left" style="padding:24px 28px;background-color:#F5EFE4;border-bottom:1px solid #E6DDD0;">
+              <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.2;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:#5D0B29;">
+                BISTRO POLECZKA
               </p>
-              <h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:700;color:#960C3F;">
-                Bistro Poleczka
-              </h1>
+              <p style="margin:0;font-size:11px;line-height:1.4;letter-spacing:0.08em;text-transform:uppercase;color:#615658;">
+                Kuchnia polska &middot; ${escapeHtml(VENUE_ADDRESS)}
+              </p>
             </td>
           </tr>
           <tr>
-            <td style="padding:28px 24px 20px;">
-              <div style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:#FFFDF6;border:1px solid ${accentColor};color:${accentColor};font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:14px;">
-                ${safeBadge}
+            <td style="padding:28px 28px 26px;">
+              <div style="display:inline-block;padding:4px 10px;border-radius:2px;background-color:#FFFCF5;border:1px solid #D6C9B8;color:#5D0B29;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:16px;">
+                <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background-color:${dotColor};vertical-align:middle;margin-right:6px;"></span>
+                <span style="vertical-align:middle;">${safeBadge}</span>
               </div>
-              <h2 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#960C3F;">
+              <h2 style="margin:0 0 18px;font-family:'Newsreader',Georgia,'Times New Roman',serif;font-size:26px;line-height:1.18;font-weight:500;letter-spacing:-0.015em;color:#5D0B29;">
                 ${safeHeading}
               </h2>
               ${bodyHtml}
             </td>
           </tr>
           <tr>
-            <td style="padding:20px 24px 26px;background-color:#FFFDF6;border-top:1px solid rgba(150,12,63,0.12);text-align:center;">
-              <p style="margin:0 0 6px;font-size:13px;color:#5A444D;">
+            <td style="padding:20px 28px 24px;background-color:#F5EFE4;border-top:1px solid #E6DDD0;text-align:left;">
+              <p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:#5D0B29;">
                 <strong>Bistro Poleczka</strong> &middot; ${escapeHtml(VENUE_POSTAL_ADDRESS)}
               </p>
-              <p style="margin:0 0 10px;font-size:13px;color:#5A444D;">
-                Tel.: <a href="tel:${escapeHtml(telHref)}" style="color:#960C3F;text-decoration:none;font-weight:600;">${safePhone}</a>
+              <p style="margin:0 0 10px;font-size:12px;line-height:1.5;color:#615658;font-variant-numeric:tabular-nums;">
+                Tel.: <a href="tel:${escapeHtml(telHref)}" style="color:#5D0B29;text-decoration:underline;font-weight:500;">${safePhone}</a>
                 &nbsp;&middot;&nbsp;
-                E-mail: <a href="mailto:${safeReplyTo}" style="color:#CA5254;text-decoration:none;font-weight:600;">${safeReplyTo}</a>
+                E-mail: <a href="mailto:${safeReplyTo}" style="color:#920E3B;text-decoration:underline;font-weight:500;">${safeReplyTo}</a>
               </p>
-              <p style="margin:0;font-size:11px;color:#8E7E84;">
+              <p style="margin:0;font-size:11px;line-height:1.4;color:#615658;">
                 &copy; ${new Date().getFullYear()} Bistro Poleczka. Wszelkie prawa zastrzeżone.
               </p>
             </td>
@@ -139,10 +140,10 @@ function renderSummaryRows(rows: Array<{ label: string; value: string }>): strin
     .map(
       ({ label, value }) => `
       <tr>
-        <td style="padding:8px 0;font-size:14px;color:#7A666E;border-bottom:1px solid rgba(150,12,63,0.1);width:42%;vertical-align:top;">
+        <td style="padding:10px 0;font-size:13px;line-height:1.5;color:#615658;border-bottom:1px solid #E6DDD0;width:42%;vertical-align:top;">
           ${escapeHtml(label)}
         </td>
-        <td style="padding:8px 0;font-size:14px;color:#2D1A22;font-weight:600;border-bottom:1px solid rgba(150,12,63,0.1);text-align:right;vertical-align:top;">
+        <td style="padding:10px 0;font-size:13px;line-height:1.5;color:#5D0B29;font-weight:600;border-bottom:1px solid #E6DDD0;text-align:right;vertical-align:top;font-variant-numeric:tabular-nums;">
           ${escapeHtml(value)}
         </td>
       </tr>`
@@ -150,7 +151,7 @@ function renderSummaryRows(rows: Array<{ label: string; value: string }>): strin
     .join("");
 
   return `
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFFDF6;border:1px solid rgba(150,12,63,0.14);border-radius:12px;padding:12px 16px;margin:20px 0;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid #E6DDD0;margin:20px 0;">
       ${items}
     </table>`;
 }
@@ -186,7 +187,7 @@ export function buildReservationEmailContent(
   const safeReplyTo = escapeHtml(replyTo);
 
   if (options.status === "pending") {
-    const subject = "Otrzymaliśmy prośbę o rezerwację – Bistro Poleczka";
+    const subject = "Otrzymaliśmy prośbę o rezerwację - Bistro Poleczka";
     const summaryNotes = notes || "Brak";
     const summaryHtml = renderSummaryRows([
       { label: "Imię i nazwisko", value: name },
@@ -197,28 +198,28 @@ export function buildReservationEmailContent(
     ]);
 
     const bodyHtml = `
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2D1A22;">
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#5D0B29;">
         Dzień dobry <strong>${safeName}</strong>,
       </p>
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2D1A22;">
-        dziękujemy za złożenie prośby o rezerwację stolika w <strong>Bistro Poleczka</strong>.
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#615658;">
+        dziękujemy za złożenie prośby o rezerwację stolika w <strong style="color:#5D0B29;">Bistro Poleczka</strong>.
       </p>
       ${summaryHtml}
-      <div style="background-color:#FFFDF6;border-left:4px solid #D9A261;padding:14px 16px;border-radius:8px;margin:16px 0;">
-        <p style="margin:0;font-size:14px;line-height:1.6;color:#2D1A22;">
+      <div style="background-color:#F5EFE4;border-left:2px solid #C88A2E;padding:14px 16px;border-radius:2px;margin:18px 0;">
+        <p style="margin:0;font-size:14px;line-height:1.6;color:#5D0B29;">
           Twoja rezerwacja <strong>oczekuje na potwierdzenie przez obsługę</strong> restauracji.
-          Gdy tylko ją zatwierdzimy, <strong>wkrótce wyślemy potwierdzenie mailem i SMS-em</strong>.
+          Gdy tylko ją zatwierdzimy, <strong>wyślemy potwierdzenie mailem i SMS-em</strong>.
         </p>
       </div>
-      <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#5A444D;">
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#615658;">
         W pilnych sprawach prosimy o kontakt telefoniczny:
-        <a href="tel:${telHref}" style="color:#960C3F;font-weight:600;text-decoration:none;">${safePhone}</a>.
+        <a href="tel:${telHref}" style="color:#5D0B29;font-weight:600;text-decoration:underline;font-variant-numeric:tabular-nums;">${safePhone}</a>.
       </p>`;
 
     const html = renderEmailShell({
       badge: "Oczekuje na potwierdzenie",
       heading: "Otrzymaliśmy Twoją prośbę o rezerwację",
-      accentColor: "#D9A261",
+      dotColor: "#C88A2E",
       bodyHtml,
       venuePhone,
       replyTo,
@@ -248,7 +249,7 @@ export function buildReservationEmailContent(
   }
 
   if (options.status === "confirmed") {
-    const subject = "Potwierdzenie rezerwacji – Bistro Poleczka";
+    const subject = "Potwierdzenie rezerwacji - Bistro Poleczka";
     const summaryRows: Array<{ label: string; value: string }> = [
       { label: "Data", value: date },
       { label: "Godzina", value: time },
@@ -262,24 +263,29 @@ export function buildReservationEmailContent(
     const summaryHtml = renderSummaryRows(summaryRows);
 
     const bodyHtml = `
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2D1A22;">
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#5D0B29;">
         Dzień dobry <strong>${safeName}</strong>,
       </p>
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2D1A22;">
-        z przyjemnością potwierdzamy Twoją rezerwację stolika w <strong>Bistro Poleczka</strong>.
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#615658;">
+        z przyjemnością potwierdzamy Twoją rezerwację stolika w <strong style="color:#5D0B29;">Bistro Poleczka</strong>.
         Czekamy na Ciebie!
       </p>
       ${summaryHtml}
-      <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#5A444D;">
+      <div style="margin:22px 0 18px;">
+        <a href="https://maps.google.com/?q=ul.+Stefana+Jaracza+77B,+50-305+Wroc%C5%82aw" style="display:inline-block;padding:11px 20px;border-radius:4px;background-color:#920E3B;color:#FFFCF5;font-size:13px;font-weight:500;text-decoration:none;">
+          Zobacz dojazd w Google Maps
+        </a>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:#615658;">
         W razie chęci zmiany godziny, liczby gości lub odwołania rezerwacji prosimy o kontakt telefoniczny pod numerem
-        <a href="tel:${telHref}" style="color:#960C3F;font-weight:600;text-decoration:none;">${safePhone}</a>
-        lub mailowo: <a href="mailto:${safeReplyTo}" style="color:#CA5254;font-weight:600;text-decoration:none;">${safeReplyTo}</a>.
+        <a href="tel:${telHref}" style="color:#5D0B29;font-weight:600;text-decoration:underline;font-variant-numeric:tabular-nums;">${safePhone}</a>
+        lub mailowo: <a href="mailto:${safeReplyTo}" style="color:#920E3B;font-weight:500;text-decoration:underline;">${safeReplyTo}</a>.
       </p>`;
 
     const html = renderEmailShell({
       badge: "Rezerwacja potwierdzona",
       heading: "Twoja rezerwacja została potwierdzona",
-      accentColor: "#2E7D4F",
+      dotColor: "#2E7D4F",
       bodyHtml,
       venuePhone,
       replyTo,
@@ -305,7 +311,7 @@ export function buildReservationEmailContent(
   }
 
   // status === "rejected"
-  const subject = "Informacja o rezerwacji – Bistro Poleczka";
+  const subject = "Informacja o rezerwacji - Bistro Poleczka";
   const summaryHtml = renderSummaryRows([
     { label: "Wnioskowana data", value: date },
     { label: "Godzina", value: time },
@@ -313,33 +319,38 @@ export function buildReservationEmailContent(
   ]);
 
   const reasonBlockHtml = reason
-    ? `<div style="background-color:#FFFDF6;border-left:4px solid #CA5254;padding:12px 16px;border-radius:8px;margin:16px 0;">
-        <p style="margin:0 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;color:#960C3F;">Informacja od obsługi</p>
-        <p style="margin:0;font-size:14px;line-height:1.55;color:#2D1A22;">${escapeHtml(reason)}</p>
+    ? `<div style="background-color:#F5EFE4;border-left:2px solid #920E3B;padding:14px 16px;border-radius:2px;margin:18px 0;">
+        <p style="margin:0 0 4px;font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#920E3B;">Informacja od obsługi</p>
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#5D0B29;">${escapeHtml(reason)}</p>
       </div>`
     : "";
 
   const bodyHtml = `
-    <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2D1A22;">
+    <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#5D0B29;">
       Dzień dobry <strong>${safeName}</strong>,
     </p>
-    <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#2D1A22;">
-      dziękujemy za zainteresowanie wizytą w <strong>Bistro Poleczka</strong>.
+    <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#615658;">
+      dziękujemy za zainteresowanie wizytą w <strong style="color:#5D0B29;">Bistro Poleczka</strong>.
       Niestety w wybranym terminie nie mamy możliwości przyjęcia rezerwacji.
     </p>
     ${summaryHtml}
     ${reasonBlockHtml}
-    <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#2D1A22;">
+    <div style="margin:22px 0 18px;">
+      <a href="https://bistropoleczka.pl/#contact" style="display:inline-block;padding:11px 20px;border-radius:4px;background-color:#920E3B;color:#FFFCF5;font-size:13px;font-weight:500;text-decoration:none;">
+        Wybierz inny termin
+      </a>
+    </div>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#615658;">
       Przepraszamy za niedogodności i serdecznie zapraszamy do wybrania innego terminu.
       Aby wspólnie ustalić dogodną godzinę, zadzwoń do nas:
-      <a href="tel:${telHref}" style="color:#960C3F;font-weight:700;text-decoration:none;">${safePhone}</a>
-      lub odpisz na <a href="mailto:${safeReplyTo}" style="color:#CA5254;font-weight:600;text-decoration:none;">${safeReplyTo}</a>.
+      <a href="tel:${telHref}" style="color:#5D0B29;font-weight:600;text-decoration:underline;font-variant-numeric:tabular-nums;">${safePhone}</a>
+      lub odpisz na <a href="mailto:${safeReplyTo}" style="color:#920E3B;font-weight:500;text-decoration:underline;">${safeReplyTo}</a>.
     </p>`;
 
   const html = renderEmailShell({
     badge: "Brak wolnych stolików",
     heading: "Nie możemy przyjąć rezerwacji w wybranym terminie",
-    accentColor: "#960C3F",
+    dotColor: "#920E3B",
     bodyHtml,
     venuePhone,
     replyTo,
@@ -382,7 +393,7 @@ export async function sendReservationEmail(
 
   if (!apiKey) {
     console.error(
-      `[MAIL] RESEND_API_KEY is not set — skipping email (${options.status}) to ${to} | Subject: ${subject}`
+      `[MAIL] RESEND_API_KEY is not set - skipping email (${options.status}) to ${to} | Subject: ${subject}`
     );
     return {
       ok: false,

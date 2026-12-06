@@ -8,7 +8,7 @@ import type { SiteSettingsData } from "@/components/sections/FooterClient";
 export async function getHeroData(): Promise<HeroData | null> {
   return client
     .fetch<HeroData | null>(
-      `*[_type == "hero"][0]{
+      `*[_type == "hero"] | order(_updatedAt desc)[0]{
         tagline,
         titleLine1,
         titleLine2,
@@ -32,11 +32,22 @@ export async function getHeroData(): Promise<HeroData | null> {
 export async function getAboutData(): Promise<AboutData | null> {
   return client
     .fetch<AboutData | null>(
-      `*[_type == "about"][0]{
+      `*[_type == "about"] | order(_updatedAt desc)[0]{
         subtitle,
+        editorialHeading,
         heading,
         history,
-        principles,
+        principles[]{
+          _key,
+          title,
+          text
+        },
+        venueHighlights[]{
+          _key,
+          icon,
+          title,
+          description
+        },
         "interiorImageUrl": interiorImage.asset->url,
         interiorCaption
       }`,
@@ -49,19 +60,26 @@ export async function getAboutData(): Promise<AboutData | null> {
 export async function getMenuData(): Promise<MenuSectionData | null> {
   return client
     .fetch<MenuSectionData | null>(
-      `*[_type == "menuSection"][0]{
+      `*[_type == "menuSection"] | order(_updatedAt desc)[0]{
         seasonTag,
         title,
         description,
+        featuredTitle,
+        featuredSubtitle,
+        dietaryNote,
+        packagingNote,
         footerNote,
         categories[]{
+          _key,
           key,
           label,
           items[]{
+            _key,
             name,
             description,
             price,
             highlighted,
+            featuredInShowcase,
             "imageUrl": image.asset->url
           }
         }
@@ -75,16 +93,18 @@ export async function getMenuData(): Promise<MenuSectionData | null> {
 export async function getContactData(): Promise<ContactData | null> {
   return client
     .fetch<ContactData | null>(
-      `*[_type == "contact"][0]{
+      `*[_type == "contact"] | order(_updatedAt desc)[0]{
         tagline,
         title,
         subtitle,
         addressLabel,
+        locationNote,
         googleMapsUrl,
         phone,
         phoneClean,
         email,
         openingHours[]{
+          _key,
           days,
           hours
         },
@@ -99,7 +119,7 @@ export async function getContactData(): Promise<ContactData | null> {
 export async function getSiteSettingsData(): Promise<SiteSettingsData | null> {
   return client
     .fetch<SiteSettingsData | null>(
-      `*[_type == "siteSettings"][0]{
+      `*[_type == "siteSettings"] | order(_updatedAt desc)[0]{
         footerDescription,
         contactEmail,
         instagramUrl,
@@ -108,6 +128,7 @@ export async function getSiteSettingsData(): Promise<SiteSettingsData | null> {
         googleRating,
         googleReviewCount,
         verifiedReviews[]{
+          _key,
           authorName,
           rating,
           text,

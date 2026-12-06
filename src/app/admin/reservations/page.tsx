@@ -8,6 +8,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import type { ReservationNotifications } from "@/lib/reservations-store";
 import {
   Bell,
   CheckCircle,
@@ -25,6 +26,7 @@ import {
   Check,
   X,
   WifiOff,
+  Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +52,7 @@ export interface ReservationItem {
   notes?: string;
   status: "pending" | "confirmed" | "rejected";
   createdAt?: FirestoreTimestampLike;
+  notifications?: ReservationNotifications;
 }
 
 function getSortKey(item: ReservationItem): string {
@@ -94,7 +97,14 @@ function deduplicateReservations(items: ReservationItem[]): ReservationItem[] {
         ...existing,
         ...item,
         id: preferredId,
+        email: item.email?.trim() || existing.email || "",
+        phone: item.phone?.trim() || existing.phone || "",
+        notes: item.notes?.trim() || existing.notes,
         status: finalStatus,
+        notifications:
+          existing.notifications || item.notifications
+            ? { ...existing.notifications, ...item.notifications }
+            : undefined,
       });
     }
   }
@@ -115,6 +125,10 @@ export default function AdminReservationsPage() {
   const [isAudioUnlocked, setIsAudioUnlocked] = useState<boolean>(false);
   const [firebaseError, setFirebaseError] = useState<string | null>(null);
   const [serverReservations, setServerReservations] = useState<ReservationItem[]>([]);
+  const [statusFeedback, setStatusFeedback] = useState<{
+    type: "success" | "warning";
+    message: string;
+  } | null>(null);
 
   // Update status in localStorage
   const updateLocalStatus = (id: string, status: "confirmed" | "rejected") => {
@@ -331,8 +345,54 @@ export default function AdminReservationsPage() {
         body: JSON.stringify({ id, status, reservation: targetItem }),
       });
       apiSucceeded = res.ok;
+      if (res.ok) {
+        const json = (await res.json()) as {
+          emailSent?: boolean;
+          skippedDuplicate?: boolean;
+          notifications?: ReservationNotifications;
+        };
+        if (json.notifications) {
+          setReservations((prev) =>
+            prev.map((r) =>
+              r.id === id
+                ? { ...r, status, notifications: json.notifications }
+                : r
+            )
+          );
+          setServerReservations((prev) =>
+            prev.map((r) =>
+              r.id === id
+                ? { ...r, status, notifications: json.notifications }
+                : r
+            )
+          );
+        }
+
+        const statusWord = status === "confirmed" ? "potwierdzeniu" : "odmowie";
+        if (json.emailSent) {
+          setStatusFeedback({
+            type: "success",
+            message: `Zapisano status i wysłano e-mail z informacją o ${statusWord} do gościa (${targetItem?.name || id}).`,
+          });
+        } else if (json.notifications?.lastError) {
+          setStatusFeedback({
+            type: "warning",
+            message: `Status zapisany, ale wysyłka e-maila (${statusWord}) zgłosiła problem: ${json.notifications.lastError}`,
+          });
+        } else if (json.skippedDuplicate) {
+          setStatusFeedback({
+            type: "success",
+            message: `Status i e-mail dla tej rezerwacji były już wcześniej wysłane.`,
+          });
+        }
+      }
     } catch (err) {
       console.error("API update status error:", err);
+      setStatusFeedback({
+        type: "warning",
+        message:
+          "Nie udało się połączyć z API powiadomień podczas aktualizacji statusu.",
+      });
     }
 
     if (!apiSucceeded && !id.startsWith("local_")) {
@@ -440,6 +500,26 @@ export default function AdminReservationsPage() {
           </div>
         </div>
       </header>
+
+      {/* Notification dispatch feedback */}
+      {statusFeedback && (
+        <div
+          className={`max-w-7xl mx-auto mb-6 rounded-2xl p-4 flex items-center justify-between gap-3 text-sm border ${
+            statusFeedback.type === "success"
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+              : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+          }`}
+        >
+          <span>{statusFeedback.message}</span>
+          <button
+            type="button"
+            onClick={() => setStatusFeedback(null)}
+            className="text-xs underline shrink-0"
+          >
+            Zamknij
+          </button>
+        </div>
+      )}
 
       {/* Firebase warning */}
       {firebaseError && (
@@ -606,7 +686,7 @@ export default function AdminReservationsPage() {
                       )}
                     </div>
 
-                    <div className="flex gap-2 pt-2">
+                    <div className="flex flex-wrap gap-2 pt-2">
                       <Button
                         size="sm"
                         onClick={() => updateReservationStatus(item.id, "confirmed")}
@@ -626,6 +706,19 @@ export default function AdminReservationsPage() {
                         <X className="w-3.5 h-3.5" />
                         Odrzuć
                       </Button>
+                      {(item.status === "confirmed" || item.status === "rejected") &&
+                        item.email &&
+                        !item.notifications?.decisionEmailSentAt && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => updateReservationStatus(item.id, item.status as "confirmed" | "rejected")}
+                            className="w-full border-amber-500/40 text-amber-300 hover:bg-amber-500/10 text-xs gap-1"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            Wyślij e-mail ponownie
+                          </Button>
+                        )}
                     </div>
                   </CardContent>
                 </Card>

@@ -2,6 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/CookieBanner";
+import type { ContactData } from "./ContactClient";
 
 export interface SanityVerifiedReview {
   authorName?: string;
@@ -45,22 +47,27 @@ const footerLinks = [
   { label: "Garmażerka wigilijna", href: "/garmazerka-swiateczna" },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
+  { label: "Polityka prywatności", href: "/polityka-prywatnosci" },
 ];
 
 export default function FooterClient({
   initialData,
+  contactData,
 }: {
   initialData: SiteSettingsData | null;
+  contactData?: ContactData | null;
 }) {
   const copyrightText =
     initialData?.copyrightText?.trim() || defaultSiteSettings.copyrightText;
+  const addressLine = contactData?.addressLabel?.trim()
+    ? contactData.addressLabel.trim().replace(/\s*\n\s*/g, ", ")
+    : "ul. Stefana Jaracza 77B, 50-305 Wrocław";
 
   return (
     <footer className="bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)] py-6">
       <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-5 md:flex-row md:items-center md:px-8 text-xs text-[var(--text-muted)]">
         <p className="tabular-nums">
-          &copy; {new Date().getFullYear()} {copyrightText} · ul. Stefana
-          Jaracza 77B, 50-305 Wrocław
+          &copy; {new Date().getFullYear()} {copyrightText} · {addressLine}
         </p>
 
         <nav aria-label="Nawigacja w stopce">
@@ -75,6 +82,9 @@ export default function FooterClient({
                 </Link>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton className="transition-colors hover:text-[var(--text-ink)] cursor-pointer" />
+            </li>
           </ul>
         </nav>
       </div>

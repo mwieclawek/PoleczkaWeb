@@ -1,18 +1,28 @@
 "use client";
 
 import React from "react";
-import { Accessibility, Leaf, Trees, Users } from "lucide-react";
+import { Accessibility, Leaf, Trees, Users, Utensils } from "lucide-react";
 
 export interface PrincipleItem {
+  _key?: string;
   title: string;
   text?: string;
 }
 
+export interface VenueHighlightItem {
+  _key?: string;
+  icon?: string;
+  title?: string;
+  description?: string;
+}
+
 export interface AboutData {
   subtitle?: string;
+  editorialHeading?: string;
   heading?: string;
   history?: string[];
   principles?: PrincipleItem[];
+  venueHighlights?: VenueHighlightItem[];
   interiorImageUrl?: string;
   interiorCaption?: string;
 }
@@ -20,7 +30,12 @@ export interface AboutData {
 export const defaultAboutData: Required<
   Pick<
     AboutData,
-    "subtitle" | "heading" | "history" | "principles" | "interiorCaption"
+    | "subtitle"
+    | "heading"
+    | "history"
+    | "principles"
+    | "interiorImageUrl"
+    | "interiorCaption"
   >
 > = {
   subtitle: "Kim jesteśmy",
@@ -31,7 +46,8 @@ export const defaultAboutData: Required<
     "W środku czeka na Was luźna i niezwykle przyjazna atmosfera – dbamy o to, aby każdy z naszych gości czuł się u nas w pełni komfortowo i jak u siebie. Zapraszamy!",
   ],
   principles: [],
-  interiorCaption: "Bistro Poleczka · ul. Stefana Jaracza 77B, Wrocław (Ołbin)",
+  interiorImageUrl: "/images/bistro-team.jpg",
+  interiorCaption: "Zespół Bistro Poleczka · ul. Stefana Jaracza 77B, Wrocław (Ołbin)",
 };
 
 const VENUE_HIGHLIGHTS = [
@@ -61,6 +77,21 @@ const VENUE_HIGHLIGHTS = [
   },
 ];
 
+function resolveHighlightIcon(iconName?: string) {
+  switch (iconName) {
+    case "trees":
+      return Trees;
+    case "users":
+      return Users;
+    case "leaf":
+      return Leaf;
+    case "accessibility":
+      return Accessibility;
+    default:
+      return Utensils;
+  }
+}
+
 export default function AboutClient({
   initialData,
 }: {
@@ -68,7 +99,8 @@ export default function AboutClient({
 }) {
   const rawHeading = initialData?.heading?.trim() || defaultAboutData.heading;
   const displayHeading =
-    rawHeading === "O nas" ? "Rozgośćcie się!" : rawHeading;
+    initialData?.editorialHeading?.trim() ||
+    (rawHeading === "O nas" ? "Rozgośćcie się!" : rawHeading);
   const displayEyebrow =
     rawHeading === "O nas"
       ? "O nas"
@@ -81,7 +113,25 @@ export default function AboutClient({
 
   const [leadParagraph, ...bodyParagraphs] = history;
 
-  const interiorImageUrl = initialData?.interiorImageUrl || null;
+  const customHighlights =
+    initialData?.venueHighlights && initialData.venueHighlights.length > 0
+      ? initialData.venueHighlights
+          .filter((h) => Boolean(h?.title?.trim()))
+          .map((h) => ({
+            key: h._key || h.title!,
+            icon: resolveHighlightIcon(h.icon),
+            title: h.title!.trim(),
+            description: h.description?.trim() || "",
+          }))
+      : null;
+
+  const highlightsToRender =
+    customHighlights && customHighlights.length > 0
+      ? customHighlights
+      : VENUE_HIGHLIGHTS.map((h) => ({ key: h.title, ...h }));
+
+  const interiorImageUrl =
+    initialData?.interiorImageUrl || defaultAboutData.interiorImageUrl;
   const interiorCaption =
     initialData?.interiorCaption?.trim() || defaultAboutData.interiorCaption;
 
@@ -115,9 +165,9 @@ export default function AboutClient({
 
           <div className="lg:col-span-5">
             <ul className="border-t border-[var(--border-hairline)]">
-              {VENUE_HIGHLIGHTS.map((item) => (
+              {highlightsToRender.map((item) => (
                 <li
-                  key={item.title}
+                  key={item.key}
                   className="flex items-start gap-3.5 border-b border-[var(--border-hairline)] py-4"
                 >
                   <item.icon
@@ -138,14 +188,14 @@ export default function AboutClient({
           </div>
         </div>
 
-        {/* Optional venue photograph only when explicitly uploaded in Sanity CMS */}
+        {/* Venue and team photograph */}
         {interiorImageUrl && (
           <figure className="mt-14 lg:mt-16">
-            <div className="aspect-[16/7] md:aspect-[21/9] w-full overflow-hidden rounded-[2px] bg-[var(--bg-surface)]">
+            <div className="aspect-[4/3] md:aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
               <img
                 src={interiorImageUrl}
-                alt="Wnętrze Bistro Poleczka przy ul. Stefana Jaracza 77B we Wrocławiu"
-                className="h-full w-full object-cover"
+                alt="Zespół Bistro Poleczka w lokalu przy ul. Stefana Jaracza 77B we Wrocławiu"
+                className="h-full w-full object-cover object-[50%_55%]"
               />
             </div>
             <figcaption className="mt-2.5 text-xs text-[var(--text-muted)]">

@@ -1,4 +1,4 @@
-import { defineField, defineType } from 'sanity'
+import { defineArrayMember, defineField, defineType } from 'sanity'
 
 export const contactType = defineType({
   name: 'contact',
@@ -32,6 +32,13 @@ export const contactType = defineType({
       initialValue: 'ul. Stefana Jaracza 77B\n50-305 Wrocław',
     }),
     defineField({
+      name: 'locationNote',
+      title: 'Opis lokalizacji / okolicy pod adresem (opcjonalny)',
+      type: 'string',
+      initialValue:
+        'Ołbin / Śródmieście, okolice Mostów Warszawskich i Parku Stanisława Tołpy.',
+    }),
+    defineField({
       name: 'googleMapsUrl',
       title: 'Link do Google Maps',
       type: 'string',
@@ -61,27 +68,28 @@ export const contactType = defineType({
       title: 'Godziny otwarcia',
       type: 'array',
       of: [
-        {
+        defineArrayMember({
           type: 'object',
           title: 'Dni i godziny',
           fields: [
             defineField({
               name: 'days',
-              title: 'Dni (np. Poniedziałek lub Wtorek – Piątek)',
+              title: 'Dni (np. Poniedziałek lub Wtorek - Czwartek)',
               type: 'string',
             }),
             defineField({
               name: 'hours',
-              title: 'Godziny (np. Nieczynne lub 12:00 – 21:30)',
+              title: 'Godziny (np. Nieczynne lub 12:00 - 20:00)',
               type: 'string',
             }),
           ],
-        },
+        }),
       ],
       initialValue: [
         { days: 'Poniedziałek', hours: 'Nieczynne' },
-        { days: 'Wtorek – Piątek', hours: '12:00 – 21:30' },
-        { days: 'Sobota – Niedziela', hours: '12:00 – 21:30' },
+        { days: 'Wtorek - Czwartek', hours: '12:00 - 20:00' },
+        { days: 'Piątek - Sobota', hours: '12:00 - 21:00' },
+        { days: 'Niedziela', hours: '12:00 - 20:00' },
       ],
     }),
     defineField({

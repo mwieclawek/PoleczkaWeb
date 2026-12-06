@@ -254,7 +254,7 @@ export default function OfertaWigilijnaClient() {
             Spotkania Wigilijne 2026
             <span className="sr-only">
               {" "}
-              — Wigilie firmowe i spotkania świąteczne we Wrocławiu
+              - Wigilie firmowe i spotkania świąteczne we Wrocławiu
             </span>
           </h1>
 
@@ -357,7 +357,7 @@ export default function OfertaWigilijnaClient() {
             })}
           </div>
 
-          {/* Package Panels — all rendered in DOM for SEO */}
+          {/* Package Panels - all rendered in DOM for SEO */}
           {packages.map((pkg) => {
             const isActive = activePkg === pkg.id;
             return (
@@ -372,7 +372,7 @@ export default function OfertaWigilijnaClient() {
                     : "rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 sm:p-10 hidden"
                 }
               >
-                <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#1F191A]/20 pb-5 sm:flex-row sm:items-baseline">
+                <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#5D0B29]/20 pb-5 sm:flex-row sm:items-baseline">
                   <h3 className="font-heading text-2xl sm:text-3xl font-medium text-[var(--text-ink)]">
                     {pkg.name}
                   </h3>
@@ -512,7 +512,7 @@ export default function OfertaWigilijnaClient() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="mailto:kontakt@bistropoleczka.pl?subject=Zapytanie%20o%20ofert%C4%99%20wigilijn%C4%85%202026"
-                className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#FFFCF5] px-5 py-2.5 text-sm font-medium text-[#1F191A] transition-colors hover:bg-[#F5EFE4] whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#FFFCF5] px-5 py-2.5 text-sm font-medium text-[var(--text-ink)] transition-colors hover:bg-[#F5EFE4] whitespace-nowrap"
               >
                 <Mail className="h-4 w-4" strokeWidth={1.5} />
                 Napisz maila: kontakt@bistropoleczka.pl

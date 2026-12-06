@@ -8,39 +8,28 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { analytics } from "@/lib/analytics";
 import {
-  getNext14WarsawDays,
+  buildReservationDayOption,
+  expandOpeningHoursToWeek,
+  formatPolishMonthYear,
+  getNextWarsawDays,
+  getReservationTimeSlotsForDay,
   getWarsawNow,
   type OpeningHourSlot,
   type ReservationDayOption,
 } from "@/lib/opening-hours";
-import { AlertCircle, Check, Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  Calendar,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+} from "lucide-react";
 
 const GUEST_TILES = ["1", "2", "3", "4", "5", "6", "7", "8", "9+"] as const;
 type GuestTile = (typeof GUEST_TILES)[number];
 
-const LUNCH_SLOTS = [
-  "12:00",
-  "12:30",
-  "13:00",
-  "13:30",
-  "14:00",
-  "14:30",
-  "15:00",
-  "15:30",
-];
-
-const DINNER_SLOTS = [
-  "16:00",
-  "16:30",
-  "17:00",
-  "17:30",
-  "18:00",
-  "18:30",
-  "19:00",
-  "19:30",
-  "20:00",
-  "20:30",
-];
+const CALENDAR_WEEKDAYS = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"] as const;
 
 function formatGuestCount(tile: GuestTile): string {
   if (tile === "1") return "1 osoba";
@@ -113,24 +102,41 @@ interface SubmittedSummary {
 
 export function ReservationForm({
   openingHours,
+  venuePhone = "+48 71 880 87 08",
+  venuePhoneClean = "+48718808708",
   onStepChange,
   onClose,
 }: {
   openingHours?: OpeningHourSlot[];
+  venuePhone?: string;
+  venuePhoneClean?: string;
   onStepChange?: (step: 1 | 2, isCompleted: boolean) => void;
   onClose?: () => void;
 }) {
   const [step, setStep] = useState<1 | 2>(1);
   const [guestTile, setGuestTile] = useState<GuestTile>("2");
-  const days = useMemo(
-    () => getNext14WarsawDays(openingHours),
+  const [warsawNow] = useState(() => getWarsawNow());
+  const quickDays = useMemo(
+    () => getNextWarsawDays(6, openingHours),
     [openingHours]
   );
-  const [warsawMinutesNow] = useState<number>(() => getWarsawNow().totalMinutes);
+  const weekSchedule = useMemo(
+    () => expandOpeningHoursToWeek(openingHours),
+    [openingHours]
+  );
+  const closedWeekdaysNote = useMemo(() => {
+    const closed = weekSchedule.filter((d) => d.closed).map((d) => d.name);
+    if (closed.length === 0) return null;
+    return `${closed.join(", ")} - nieczynne`;
+  }, [weekSchedule]);
+
   const [selectedDay, setSelectedDay] = useState<ReservationDayOption | null>(
     null
   );
   const [selectedTime, setSelectedTime] = useState<string>("");
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [calYear, setCalYear] = useState<number>(() => warsawNow.year);
+  const [calMonth0, setCalMonth0] = useState<number>(() => warsawNow.month - 1);
   const [step1Error, setStep1Error] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -157,6 +163,13 @@ export function ReservationForm({
     },
   });
 
+  const warsawMinutesNow = warsawNow.totalMinutes;
+
+  const availableSlots = useMemo(
+    () => (selectedDay ? getReservationTimeSlotsForDay(selectedDay) : []),
+    [selectedDay]
+  );
+
   const isSlotDisabled = (slot: string): boolean => {
     if (!selectedDay) return true;
     if (!selectedDay.isToday) return false;
@@ -167,10 +180,90 @@ export function ReservationForm({
     if (day.isClosed) return;
     setSelectedDay(day);
     setStep1Error(null);
-    if (selectedTime && day.isToday) {
-      if (parseSlotMinutes(selectedTime) < warsawMinutesNow + 30) {
-        setSelectedTime("");
-      }
+    const nextSlots = getReservationTimeSlotsForDay(day);
+    if (
+      selectedTime &&
+      (!nextSlots.includes(selectedTime) ||
+        (day.isToday && parseSlotMinutes(selectedTime) < warsawMinutesNow + 30))
+    ) {
+      setSelectedTime("");
+    }
+  };
+
+  const handleSelectCalendarDate = (isoDate: string) => {
+    const option = buildReservationDayOption(isoDate, openingHours);
+    if (option.isClosed) return;
+    handleSelectDay(option);
+    setShowCalendar(false);
+  };
+
+  const isSelectedCustomDate = Boolean(
+    selectedDay && !quickDays.some((d) => d.isoDate === selectedDay.isoDate)
+  );
+
+  const monthOffset =
+    (calYear - warsawNow.year) * 12 + (calMonth0 - (warsawNow.month - 1));
+
+  const calendarCells = useMemo(() => {
+    const firstDowMon0 =
+      (new Date(Date.UTC(calYear, calMonth0, 1, 12, 0, 0)).getUTCDay() + 6) % 7;
+    const daysInMonth = new Date(
+      Date.UTC(calYear, calMonth0 + 1, 0, 12, 0, 0)
+    ).getUTCDate();
+
+    const cells: Array<{
+      isoDate: string;
+      dayNum: number;
+      isPast: boolean;
+      isClosed: boolean;
+      isToday: boolean;
+    } | null> = [];
+
+    for (let i = 0; i < firstDowMon0; i++) {
+      cells.push(null);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const isoDate = `${calYear}-${String(calMonth0 + 1).padStart(
+        2,
+        "0"
+      )}-${String(d).padStart(2, "0")}`;
+      const dayIndex = new Date(
+        Date.UTC(calYear, calMonth0, d, 12, 0, 0)
+      ).getUTCDay();
+      const schedule =
+        weekSchedule.find((item) => item.dayIndex === dayIndex) ??
+        weekSchedule[0];
+
+      cells.push({
+        isoDate,
+        dayNum: d,
+        isPast: isoDate < warsawNow.isoDate,
+        isClosed: schedule.closed,
+        isToday: isoDate === warsawNow.isoDate,
+      });
+    }
+
+    return cells;
+  }, [calYear, calMonth0, weekSchedule, warsawNow.isoDate]);
+
+  const handlePrevMonth = () => {
+    if (monthOffset <= 0) return;
+    if (calMonth0 === 0) {
+      setCalYear((y) => y - 1);
+      setCalMonth0(11);
+    } else {
+      setCalMonth0((m) => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (monthOffset >= 6) return;
+    if (calMonth0 === 11) {
+      setCalYear((y) => y + 1);
+      setCalMonth0(0);
+    } else {
+      setCalMonth0((m) => m + 1);
     }
   };
 
@@ -280,6 +373,7 @@ export function ReservationForm({
     setSubmittedSummary(null);
     setSelectedDay(null);
     setSelectedTime("");
+    setShowCalendar(false);
     setGuestTile("2");
     setStep(1);
     setStep1Error(null);
@@ -302,7 +396,7 @@ export function ReservationForm({
               <span className="font-medium text-[var(--text-ink)]">
                 {submittedSummary.name}
               </span>
-              . Zgłoszenie trafiło do naszego zespołu — po zatwierdzeniu
+              . Zgłoszenie trafiło do naszego zespołu - po zatwierdzeniu
               prześlemy potwierdzenie na podany adres e-mail oraz SMS-em.
             </p>
           </div>
@@ -360,7 +454,8 @@ export function ReservationForm({
 
   const allSlotsTodayPassed =
     Boolean(selectedDay?.isToday) &&
-    [...LUNCH_SLOTS, ...DINNER_SLOTS].every((slot) => isSlotDisabled(slot));
+    availableSlots.length > 0 &&
+    availableSlots.every((slot) => isSlotDisabled(slot));
 
   return (
     <div>
@@ -368,16 +463,8 @@ export function ReservationForm({
         <div className="space-y-4">
           {/* Warm editorial info-box */}
           <div className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3 text-xs leading-relaxed text-[var(--text-muted)]">
-            Formularz jest prośbą o rezerwację stolika — po weryfikacji
-            dostępności potwierdzimy termin e-mailem oraz SMS-em. Przy
-            rezerwacji na ten sam dzień zachęcamy również do telefonu:{" "}
-            <a
-              href="tel:+48718808708"
-              className="font-medium tabular-nums text-[var(--text-ink)] underline underline-offset-2"
-            >
-              71 880 87 08
-            </a>
-            .
+            Formularz jest prośbą o rezerwację stolika - po weryfikacji
+            dostępności potwierdzimy termin e-mailem oraz SMS-em.
           </div>
 
           {/* Guests selector */}
@@ -407,20 +494,35 @@ export function ReservationForm({
             </div>
           </div>
 
-          {/* 14-day picker */}
+          {/* Quick 6-day picker + Calendar toggle for later dates */}
           <div>
-            <p className="mb-2.5 text-xs font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
-              Kiedy?
-            </p>
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                Kiedy?
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowCalendar((prev) => !prev)}
+                aria-expanded={showCalendar}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--brand-primary)] underline underline-offset-4 decoration-[var(--brand-primary)]/40 hover:text-[var(--brand-primary-hover)] cursor-pointer"
+              >
+                <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />
+                {showCalendar ? "Ukryj kalendarz" : "Kalendarz"}
+              </button>
+            </div>
+
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
-              {days.map((day) => {
+              {quickDays.map((day) => {
                 const isSelected = selectedDay?.isoDate === day.isoDate;
                 return (
                   <button
                     key={day.isoDate}
                     type="button"
                     disabled={day.isClosed}
-                    onClick={() => handleSelectDay(day)}
+                    onClick={() => {
+                      handleSelectDay(day);
+                      setShowCalendar(false);
+                    }}
                     aria-pressed={isSelected}
                     className={`flex flex-col items-center justify-center rounded-[4px] border px-1.5 py-2 text-center transition-colors ${
                       day.isClosed
@@ -446,98 +548,194 @@ export function ReservationForm({
                   </button>
                 );
               })}
+
+              {/* 7th tile: Other date / Custom date from calendar */}
+              <button
+                type="button"
+                onClick={() => setShowCalendar((prev) => !prev)}
+                aria-expanded={showCalendar}
+                aria-pressed={isSelectedCustomDate}
+                className={`flex flex-col items-center justify-center rounded-[4px] border px-1.5 py-2 text-center transition-colors cursor-pointer ${
+                  isSelectedCustomDate
+                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#FFFCF5]"
+                    : showCalendar
+                    ? "border-[var(--text-ink)] bg-[var(--bg-subtle)] text-[var(--text-ink)]"
+                    : "border-[var(--border-strong)] bg-white text-[var(--text-ink)] hover:border-[var(--text-ink)]"
+                }`}
+              >
+                {isSelectedCustomDate && selectedDay ? (
+                  <>
+                    <span className="text-[10px] uppercase tracking-wider opacity-80">
+                      {selectedDay.weekdayShort}
+                    </span>
+                    <span className="mt-0.5 text-sm font-semibold tabular-nums leading-tight">
+                      {selectedDay.dayNum}
+                    </span>
+                    <span className="text-[10px] leading-tight opacity-80">
+                      {selectedDay.monthShort}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Calendar
+                      className="h-3.5 w-3.5 opacity-80"
+                      strokeWidth={1.5}
+                    />
+                    <span className="mt-1 text-[11px] font-medium leading-tight">
+                      Inna data
+                    </span>
+                  </>
+                )}
+              </button>
             </div>
+
+            {showCalendar && (
+              <div className="mt-3 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={handlePrevMonth}
+                    disabled={monthOffset <= 0}
+                    aria-label="Poprzedni miesiąc"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[var(--border-strong)] bg-white text-[var(--text-ink)] transition-colors hover:border-[var(--text-ink)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+                  </button>
+
+                  <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-ink)]">
+                    {formatPolishMonthYear(calYear, calMonth0)}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={handleNextMonth}
+                    disabled={monthOffset >= 6}
+                    aria-label="Następny miesiąc"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[var(--border-strong)] bg-white text-[var(--text-ink)] transition-colors hover:border-[var(--text-ink)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1 text-center mb-1">
+                  {CALENDAR_WEEKDAYS.map((wd) => (
+                    <span
+                      key={wd}
+                      className="py-1 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]"
+                    >
+                      {wd}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-7 gap-1">
+                  {calendarCells.map((cell, idx) => {
+                    if (!cell) {
+                      return <div key={`empty-${idx}`} className="h-8" />;
+                    }
+                    const disabled = cell.isPast || cell.isClosed;
+                    const isSelected = selectedDay?.isoDate === cell.isoDate;
+                    return (
+                      <button
+                        key={cell.isoDate}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => handleSelectCalendarDate(cell.isoDate)}
+                        aria-label={cell.isoDate}
+                        aria-pressed={isSelected}
+                        className={`relative flex h-8 items-center justify-center rounded-[4px] border text-xs tabular-nums transition-colors ${
+                          disabled
+                            ? `border-transparent bg-transparent text-[#B5ACA5] cursor-not-allowed ${
+                                cell.isClosed && !cell.isPast
+                                  ? "line-through"
+                                  : ""
+                              }`
+                            : isSelected
+                            ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] font-semibold text-[#FFFCF5] cursor-pointer"
+                            : "border-[var(--border-hairline)] bg-white font-medium text-[var(--text-ink)] hover:border-[var(--text-ink)] cursor-pointer"
+                        }`}
+                      >
+                        {cell.dayNum}
+                        {cell.isToday && !isSelected && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[var(--brand-primary)]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {closedWeekdaysNote && (
+                  <p className="mt-2.5 border-t border-[var(--border-hairline)] pt-2 text-[11px] text-[var(--text-muted)]">
+                    {closedWeekdaysNote}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Time slot selector */}
+          {/* Dynamic single-list time slot selector */}
           <div>
-            <p className="mb-2.5 text-xs font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
-              Godzina
-            </p>
+            <div className="mb-2.5 flex items-baseline justify-between gap-2">
+              <p className="text-xs font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                Godzina
+              </p>
+              {selectedDay && !selectedDay.isClosed && (
+                <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                  czynne {selectedDay.hoursLabel}
+                </span>
+              )}
+            </div>
 
             {!selectedDay ? (
               <p className="text-xs text-[var(--text-muted)]">
                 Najpierw wybierz dzień.
               </p>
+            ) : availableSlots.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                W wybranym dniu lokal jest nieczynny. Wybierz inny dzień.
+              </p>
             ) : allSlotsTodayPassed ? (
               <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                Dzisiejsze godziny rezerwacji online już minęły — wybierz
+                Dzisiejsze godziny rezerwacji online już minęły - wybierz
                 kolejny dzień albo zadzwoń do lokalu pod numer{" "}
                 <a
-                  href="tel:+48718808708"
+                  href={`tel:${venuePhoneClean}`}
                   className="font-medium tabular-nums text-[var(--text-ink)] underline"
                 >
-                  71 880 87 08
+                  {venuePhone}
                 </a>
                 .
               </p>
             ) : (
-              <div className="space-y-3">
-                <div>
-                  <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Obiad
-                  </p>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {LUNCH_SLOTS.map((slot) => {
-                      const disabled = isSlotDisabled(slot);
-                      const isActive = selectedTime === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => {
-                            setSelectedTime(slot);
-                            setStep1Error(null);
-                          }}
-                          aria-pressed={isActive}
-                          className={`h-9 rounded-[4px] border text-xs font-medium tabular-nums transition-colors ${
-                            disabled
-                              ? "border-[var(--border-hairline)] bg-[#F5F2EC] text-[#B5ACA5] cursor-not-allowed"
-                              : isActive
-                              ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#FFFCF5] cursor-pointer"
-                              : "border-[var(--border-strong)] bg-white text-[var(--text-ink)] hover:border-[var(--text-ink)] cursor-pointer"
-                          }`}
-                        >
-                          {slot}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Kolacja
-                  </p>
-                  <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
-                    {DINNER_SLOTS.map((slot) => {
-                      const disabled = isSlotDisabled(slot);
-                      const isActive = selectedTime === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => {
-                            setSelectedTime(slot);
-                            setStep1Error(null);
-                          }}
-                          aria-pressed={isActive}
-                          className={`h-9 rounded-[4px] border text-xs font-medium tabular-nums transition-colors ${
-                            disabled
-                              ? "border-[var(--border-hairline)] bg-[#F5F2EC] text-[#B5ACA5] cursor-not-allowed"
-                              : isActive
-                              ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#FFFCF5] cursor-pointer"
-                              : "border-[var(--border-strong)] bg-white text-[var(--text-ink)] hover:border-[var(--text-ink)] cursor-pointer"
-                          }`}
-                        >
-                          {slot}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
+                {availableSlots.map((slot) => {
+                  const disabled = isSlotDisabled(slot);
+                  const isActive = selectedTime === slot;
+                  return (
+                    <button
+                      key={slot}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        setSelectedTime(slot);
+                        setStep1Error(null);
+                      }}
+                      aria-pressed={isActive}
+                      className={`h-9 rounded-[4px] border text-xs font-medium tabular-nums transition-colors ${
+                        disabled
+                          ? "border-[var(--border-hairline)] bg-[#F5F2EC] text-[#B5ACA5] cursor-not-allowed"
+                          : isActive
+                          ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#FFFCF5] cursor-pointer"
+                          : "border-[var(--border-strong)] bg-white text-[var(--text-ink)] hover:border-[var(--text-ink)] cursor-pointer"
+                      }`}
+                    >
+                      {slot}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -682,6 +880,20 @@ export function ReservationForm({
               className="w-full rounded-[4px] border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-ink)] placeholder:text-[var(--text-muted)]/60 focus:border-[var(--text-ink)] focus:outline-none"
             />
           </div>
+
+          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+            Administratorem danych jest BWS GASTRO sp. z o.o. (Bistro Poleczka).
+            Szczegóły przetwarzania znajdziesz w{" "}
+            <a
+              href="/polityka-prywatnosci"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[var(--text-ink)] underline underline-offset-4 decoration-[var(--border-strong)] hover:text-[var(--brand-primary)]"
+            >
+              Polityce prywatności
+            </a>
+            .
+          </p>
 
           {/* Step 2 bottom bar */}
           <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">

@@ -37,7 +37,11 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] flex flex-col">
-      <OpeningHoursSync openingHours={contactData?.openingHours} />
+      <OpeningHoursSync
+        openingHours={contactData?.openingHours}
+        phone={contactData?.phone}
+        phoneClean={contactData?.phoneClean}
+      />
       <Navbar />
       <main className="flex-1">
         <HeroClient
@@ -47,18 +51,18 @@ export default async function Home() {
           menuData={menuData}
           googleReviews={googleReviews}
         />
+        <SeasonalOffersSection />
         <FeaturedDishes menuData={menuData} />
         <MenuSectionClient initialData={menuData} />
         <AboutClient initialData={aboutData} />
         <ReviewsSection data={googleReviews} />
-        <SeasonalOffersSection />
         <ReservationCtaSection contactData={contactData} />
         <ContactClient
           initialData={contactData}
           socialLinks={siteSettingsData}
         />
       </main>
-      <FooterClient initialData={siteSettingsData} />
+      <FooterClient initialData={siteSettingsData} contactData={contactData} />
     </div>
   );
 }

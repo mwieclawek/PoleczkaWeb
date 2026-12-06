@@ -64,7 +64,7 @@ export default function ZamowOnlineClient() {
             Zamów online
             <span className="sr-only">
               {" "}
-              — Bistro Poleczka Wrocław (Ołbin / Śródmieście, ul. Jaracza 77B)
+              - Bistro Poleczka Wrocław (Ołbin / Śródmieście, ul. Jaracza 77B)
             </span>
           </h1>
           <p className="mt-3 max-w-lg text-sm md:text-base text-[var(--text-muted)]">

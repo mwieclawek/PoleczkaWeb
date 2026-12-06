@@ -31,7 +31,8 @@ const mobileLinks = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { openModal } = useReservationModal();
+  const { openModal, venuePhone, venuePhoneClean } = useReservationModal();
+  const compactPhone = venuePhone.replace(/^\+48\s*/, "");
 
   return (
     <header className="sticky top-0 z-50 h-[72px] w-full bg-[#FFFCF5]/95 backdrop-blur-sm border-b border-[var(--border-hairline)]">
@@ -77,10 +78,10 @@ export default function Navbar() {
           />
 
           <a
-            href="tel:+48718808708"
+            href={`tel:${venuePhoneClean}`}
             className="whitespace-nowrap text-sm tabular-nums text-[var(--text-muted)] transition-colors hover:text-[var(--text-ink)]"
           >
-            71 880 87 08
+            {compactPhone}
           </a>
 
           <button
@@ -143,10 +144,10 @@ export default function Navbar() {
                     Telefon do lokalu
                   </span>
                   <a
-                    href="tel:+48718808708"
+                    href={`tel:${venuePhoneClean}`}
                     className="mt-1 inline-block text-base font-medium tabular-nums text-[var(--text-ink)] underline underline-offset-4 decoration-[var(--border-strong)]"
                   >
-                    +48 71 880 87 08
+                    {venuePhone}
                   </a>
                 </div>
 

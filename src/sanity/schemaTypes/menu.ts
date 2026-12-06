@@ -1,4 +1,4 @@
-import { defineField, defineType } from 'sanity'
+import { defineArrayMember, defineField, defineType } from 'sanity'
 
 export const menuType = defineType({
   name: 'menuSection',
@@ -25,11 +25,26 @@ export const menuType = defineType({
       initialValue: '   ',
     }),
     defineField({
+      name: 'featuredTitle',
+      title: 'Nagłówek sekcji polecanych dań (opcjonalny)',
+      description:
+        'Domyślnie: "Dania, po które goście wracają najczęściej".',
+      type: 'string',
+    }),
+    defineField({
+      name: 'featuredSubtitle',
+      title: 'Podtytuł sekcji polecanych dań (opcjonalny)',
+      description:
+        'Domyślnie: "Od przystawek do dzielenia po polskie klasyki i desery w naszym ujęciu."',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
       name: 'categories',
       title: 'Kategorie w menu (np. Dania mniejsze, Zupy, Dania główne)',
       type: 'array',
       of: [
-        {
+        defineArrayMember({
           type: 'object',
           title: 'Kategoria',
           fields: [
@@ -48,7 +63,7 @@ export const menuType = defineType({
               title: 'Pozycje w tej kategorii',
               type: 'array',
               of: [
-                {
+                defineArrayMember({
                   type: 'object',
                   title: 'Danie / Napój',
                   fields: [
@@ -70,7 +85,13 @@ export const menuType = defineType({
                     }),
                     defineField({
                       name: 'highlighted',
-                      title: 'Wyróżnij jako "Klasyk Poleczki" (pionowy czerwony pasek i etykieta)',
+                      title: 'Wyróżnij etykietą KLASYK w karcie dań',
+                      type: 'boolean',
+                      initialValue: false,
+                    }),
+                    defineField({
+                      name: 'featuredInShowcase',
+                      title: 'Wyróżnij w sekcji polecanych dań ze zdjęciem (opcjonalne)',
                       type: 'boolean',
                       initialValue: false,
                     }),
@@ -81,11 +102,11 @@ export const menuType = defineType({
                       options: { hotspot: true },
                     }),
                   ],
-                },
+                }),
               ],
             }),
           ],
-        },
+        }),
       ],
       initialValue: [
         {
@@ -258,6 +279,17 @@ export const menuType = defineType({
           ],
         },
       ],
+    }),
+    defineField({
+      name: 'dietaryNote',
+      title: 'Notatka o opcjach wege / alergenach w karcie (opcjonalna)',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'packagingNote',
+      title: 'Notatka o opakowaniach na wynos (opcjonalna)',
+      type: 'string',
     }),
     defineField({
       name: 'footerNote',

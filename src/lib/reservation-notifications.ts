@@ -6,8 +6,8 @@ import {
   setDoc,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { sendReservationEmail, type EmailSendResult } from "@/lib/mail";
-import { sendReservationSms, type SmsSendResult } from "@/lib/sms";
+import { isValidEmail, sendReservationEmail, type EmailSendResult } from "@/lib/mail";
+import { isSmsEnabled, normalizePhoneNumber, sendReservationSms, type SmsSendResult } from "@/lib/sms";
 import {
   getReservationFromStoreById,
   patchReservationInMemoryAndDisk,
@@ -398,6 +398,8 @@ export async function processReservationStatusChange(
     const claimTimeIso = new Date().toISOString();
 
     let alreadyProcessed = false;
+    let shouldSendEmail = true;
+    let shouldSendSms = true;
     let reservation: ReservationStoreItem | null = null;
     let previousNotifications: ReservationNotifications = {};
 
@@ -423,20 +425,58 @@ export async function processReservationStatusChange(
             ...extractNotificationsFromFirestore(fsData),
           });
 
-          if (
+          const isSameTargetStatus =
             existingStatus === targetStatus &&
-            existingNotifications.decisionStatus === targetStatus
-          ) {
+            existingNotifications.decisionStatus === targetStatus;
+
+          if (isSameTargetStatus) {
+            const needsEmail =
+              isValidEmail(merged.email) &&
+              !existingNotifications.decisionEmailSentAt;
+            const needsSms =
+              Boolean(normalizePhoneNumber(merged.phone)) &&
+              isSmsEnabled() &&
+              !existingNotifications.decisionSmsSentAt;
+
+            if (!needsEmail && !needsSms) {
+              return {
+                alreadyProcessed: true,
+                sendEmail: false,
+                sendSms: false,
+                reservation: merged,
+                notifications: existingNotifications,
+              };
+            }
+
+            const retryNotifications = sanitizeNotifications({
+              ...existingNotifications,
+              updatedAt: claimTimeIso,
+            });
+
+            tx.set(
+              reservationRef,
+              {
+                status: targetStatus,
+                updatedAt: serverTimestamp(),
+                notifications: retryNotifications,
+              },
+              { merge: true }
+            );
+
             return {
-              alreadyProcessed: true,
+              alreadyProcessed: false,
+              sendEmail: needsEmail,
+              sendSms: needsSms,
               reservation: merged,
-              notifications: existingNotifications,
+              notifications: retryNotifications,
             };
           }
 
           const claimedNotifications = sanitizeNotifications({
             ...existingNotifications,
             decisionStatus: targetStatus,
+            decisionEmailSentAt: null,
+            decisionSmsSentAt: null,
             updatedAt: claimTimeIso,
           });
 
@@ -464,6 +504,8 @@ export async function processReservationStatusChange(
 
           return {
             alreadyProcessed: false,
+            sendEmail: true,
+            sendSms: true,
             reservation: merged,
             notifications: claimedNotifications,
           };
@@ -473,6 +515,8 @@ export async function processReservationStatusChange(
       );
 
       alreadyProcessed = txResult.alreadyProcessed;
+      shouldSendEmail = txResult.sendEmail;
+      shouldSendSms = txResult.sendSms;
       reservation = txResult.reservation;
       previousNotifications = txResult.notifications;
     } catch (err) {
@@ -496,15 +540,40 @@ export async function processReservationStatusChange(
         storeItem?.status === targetStatus &&
         existingNotifications.decisionStatus === targetStatus
       ) {
-        alreadyProcessed = true;
-        reservation = merged;
-        previousNotifications = existingNotifications;
+        const needsEmail =
+          isValidEmail(merged.email) &&
+          !existingNotifications.decisionEmailSentAt;
+        const needsSms =
+          Boolean(normalizePhoneNumber(merged.phone)) &&
+          isSmsEnabled() &&
+          !existingNotifications.decisionSmsSentAt;
+
+        if (!needsEmail && !needsSms) {
+          alreadyProcessed = true;
+          shouldSendEmail = false;
+          shouldSendSms = false;
+          reservation = merged;
+          previousNotifications = existingNotifications;
+        } else {
+          alreadyProcessed = false;
+          shouldSendEmail = needsEmail;
+          shouldSendSms = needsSms;
+          reservation = merged;
+          previousNotifications = sanitizeNotifications({
+            ...existingNotifications,
+            updatedAt: claimTimeIso,
+          });
+        }
       } else {
         alreadyProcessed = false;
+        shouldSendEmail = true;
+        shouldSendSms = true;
         reservation = merged;
         previousNotifications = sanitizeNotifications({
           ...existingNotifications,
           decisionStatus: targetStatus,
+          decisionEmailSentAt: null,
+          decisionSmsSentAt: null,
           updatedAt: claimTimeIso,
         });
       }
@@ -581,6 +650,9 @@ export async function processReservationStatusChange(
 
     // Dispatch Email (Resend) and SMS (Zadarma) concurrently with strict failure isolation
     const emailTask = async (): Promise<EmailSendResult> => {
+      if (!shouldSendEmail) {
+        return { ok: true, sent: false, skipped: true };
+      }
       try {
         return await sendReservationEmail({
           to: reservation.email || "",
@@ -603,6 +675,9 @@ export async function processReservationStatusChange(
     };
 
     const smsTask = async (): Promise<SmsSendResult> => {
+      if (!shouldSendSms) {
+        return { ok: true, sent: false, skipped: true };
+      }
       try {
         return await sendReservationSms({
           phone: reservation.phone || "",
@@ -636,8 +711,12 @@ export async function processReservationStatusChange(
     const finalNotifications = sanitizeNotifications({
       ...previousNotifications,
       decisionStatus: targetStatus,
-      decisionEmailSentAt: emailRes.sent ? doneIso : null,
-      decisionSmsSentAt: smsRes.sent ? doneIso : null,
+      decisionEmailSentAt: emailRes.sent
+        ? doneIso
+        : previousNotifications.decisionEmailSentAt ?? null,
+      decisionSmsSentAt: smsRes.sent
+        ? doneIso
+        : previousNotifications.decisionSmsSentAt ?? null,
       lastError: errors.length > 0 ? errors.join("; ") : null,
       updatedAt: doneIso,
     });

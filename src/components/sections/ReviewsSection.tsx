@@ -89,7 +89,7 @@ export default function ReviewsSection({
                     „{review.text}”
                   </p>
                   <footer className="mt-3 text-xs text-[var(--text-muted)]">
-                    — {review.authorName} · Google
+                    - {review.authorName} · Google
                     {review.relativePublishTimeDescription && (
                       <span> · {review.relativePublishTimeDescription}</span>
                     )}
@@ -106,7 +106,7 @@ export default function ReviewsSection({
                 rel="noopener noreferrer"
                 className="underline underline-offset-4 decoration-[var(--border-strong)] hover:text-[var(--text-ink)]"
               >
-                Google Maps — Bistro Poleczka
+                Google Maps - Bistro Poleczka
               </a>
             </p>
           </>

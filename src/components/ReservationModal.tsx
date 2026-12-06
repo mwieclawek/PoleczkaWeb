@@ -10,9 +10,13 @@ import type { OpeningHourSlot } from "@/lib/opening-hours";
 function ReservationModalDialog({
   closeModal,
   openingHours,
+  venuePhone,
+  venuePhoneClean,
 }: {
   closeModal: () => void;
   openingHours: OpeningHourSlot[];
+  venuePhone: string;
+  venuePhoneClean: string;
 }) {
   const [step, setStep] = useState<1 | 2>(1);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -109,6 +113,8 @@ function ReservationModalDialog({
         <div className="overflow-y-auto px-6 py-4">
           <ReservationForm
             openingHours={openingHours}
+            venuePhone={venuePhone}
+            venuePhoneClean={venuePhoneClean}
             onStepChange={handleStepChange}
             onClose={closeModal}
           />
@@ -119,7 +125,8 @@ function ReservationModalDialog({
 }
 
 export function ReservationModal() {
-  const { isOpen, closeModal, openingHours } = useReservationModal();
+  const { isOpen, closeModal, openingHours, venuePhone, venuePhoneClean } =
+    useReservationModal();
 
   if (!isOpen) return null;
 
@@ -127,6 +134,8 @@ export function ReservationModal() {
     <ReservationModalDialog
       closeModal={closeModal}
       openingHours={openingHours}
+      venuePhone={venuePhone}
+      venuePhoneClean={venuePhoneClean}
     />
   );
 }

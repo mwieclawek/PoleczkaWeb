@@ -115,7 +115,18 @@ export const telegramWebhook = onRequest(
       return;
     }
 
-    const [action, reservationId] = callbackData.split("_");
+    let action = "";
+    let reservationId = "";
+    if (callbackData.startsWith("accept_")) {
+      action = "confirm";
+      reservationId = callbackData.slice("accept_".length);
+    } else if (callbackData.startsWith("confirm_")) {
+      action = "confirm";
+      reservationId = callbackData.slice("confirm_".length);
+    } else if (callbackData.startsWith("reject_")) {
+      action = "reject";
+      reservationId = callbackData.slice("reject_".length);
+    }
 
     if (!reservationId || (action !== "confirm" && action !== "reject")) {
       res.status(200).send("OK - Nieprawidłowa akcja");
@@ -184,26 +195,25 @@ export const telegramWebhook = onRequest(
 
         const html = isConfirmed
           ? `
-            <div style="font-family: sans-serif; padding: 24px; color: #1a1a1a; max-width: 600px; border: 1px solid #e5e7eb; rounded: 12px;">
-              <h2 style="color: #2b5329; margin-top: 0;">Dzień dobry ${reservationData.name}!</h2>
-              <p style="font-size: 16px; line-height: 1.5;">Miło nam poinformować, że Twoja rezerwacja w <strong>Bistro Poleczka</strong> została <strong>POTWIERDZONA</strong>! 🎉</p>
-              <div style="background: #f4f6f3; padding: 16px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2b5329;">
-                <p style="margin: 4px 0;">📅 <strong>Data:</strong> ${reservationData.date}</p>
-                <p style="margin: 4px 0;">⏰ <strong>Godzina:</strong> ${reservationData.time}</p>
-                <p style="margin: 4px 0;">👥 <strong>Liczba osób:</strong> ${reservationData.guests}</p>
+            <div style="font-family:Inter,Arial,sans-serif;padding:28px;background:#FFFCF5;color:#5D0B29;max-width:600px;border:1px solid #E6DDD0;border-radius:4px;">
+              <p style="margin:0 0 12px;font-family:Georgia,serif;letter-spacing:0.14em;font-size:15px;text-transform:uppercase;color:#5D0B29;">BISTRO POLECZKA</p>
+              <h2 style="font-family:Georgia,serif;font-weight:500;color:#5D0B29;margin-top:0;">Twoja rezerwacja została potwierdzona</h2>
+              <p style="font-size:15px;line-height:1.6;color:#615658;">Dzień dobry <strong style="color:#5D0B29;">${reservationData.name}</strong>, potwierdzamy stolik w <strong>Bistro Poleczka</strong>. Czekamy na Ciebie!</p>
+              <div style="background:#F5EFE4;padding:16px;border-radius:2px;margin:20px 0;border-left:2px solid #2E7D4F;">
+                <p style="margin:4px 0;color:#5D0B29;"><strong>Data:</strong> ${reservationData.date}</p>
+                <p style="margin:4px 0;color:#5D0B29;"><strong>Godzina:</strong> ${reservationData.time}</p>
+                <p style="margin:4px 0;color:#5D0B29;"><strong>Liczba osób:</strong> ${reservationData.guests}</p>
               </div>
-              <p style="font-size: 14px; color: #4b5563;">Czekamy na Ciebie w Bistro Poleczka. Do zobaczenia!</p>
-              <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
-              <p style="font-size: 12px; color: #9ca3af;">Pozdrawiamy,<br>Zespół Bistro Poleczka</p>
+              <p style="font-size:13px;color:#615658;">Bistro Poleczka - ul. Stefana Jaracza 77B, Wrocław</p>
             </div>
           `
           : `
-            <div style="font-family: sans-serif; padding: 24px; color: #1a1a1a; max-width: 600px; border: 1px solid #e5e7eb; rounded: 12px;">
-              <h2 style="color: #dc2626; margin-top: 0;">Dzień dobry ${reservationData.name},</h2>
-              <p style="font-size: 16px; line-height: 1.5;">Przykro nam, ale nie możemy przyjąć Twojej rezerwacji na dzień <strong>${reservationData.date}</strong> o godz. <strong>${reservationData.time}</strong> z powodu braku wolnych stolików w wybranym terminie.</p>
-              <p style="font-size: 14px; color: #4b5563;">Zachęcamy do wyboru innego terminu lub kontaktu telefonicznego.</p>
-              <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;" />
-              <p style="font-size: 12px; color: #9ca3af;">Pozdrawiamy,<br>Zespół Bistro Poleczka</p>
+            <div style="font-family:Inter,Arial,sans-serif;padding:28px;background:#FFFCF5;color:#5D0B29;max-width:600px;border:1px solid #E6DDD0;border-radius:4px;">
+              <p style="margin:0 0 12px;font-family:Georgia,serif;letter-spacing:0.14em;font-size:15px;text-transform:uppercase;color:#5D0B29;">BISTRO POLECZKA</p>
+              <h2 style="font-family:Georgia,serif;font-weight:500;color:#5D0B29;margin-top:0;">Nie możemy przyjąć rezerwacji w wybranym terminie</h2>
+              <p style="font-size:15px;line-height:1.6;color:#615658;">Dzień dobry <strong style="color:#5D0B29;">${reservationData.name}</strong>, niestety nie możemy przyjąć rezerwacji na dzień <strong style="color:#5D0B29;">${reservationData.date}</strong> o godz. <strong style="color:#5D0B29;">${reservationData.time}</strong> z powodu braku wolnych stolików.</p>
+              <p style="font-size:14px;color:#615658;">Zachęcamy do wyboru innego terminu lub kontaktu telefonicznego: +48 71 880 87 08.</p>
+              <p style="font-size:13px;color:#615658;">Bistro Poleczka - ul. Stefana Jaracza 77B, Wrocław</p>
             </div>
           `;
 

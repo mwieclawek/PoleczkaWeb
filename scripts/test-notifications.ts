@@ -17,6 +17,7 @@ import {
   buildReservationEmailContent,
   isValidEmail,
 } from "../src/lib/mail";
+import { getReservationTimeSlotsForDay } from "../src/lib/opening-hours";
 
 function testRfc1738EncodingAndQuerySort() {
   assert.equal(
@@ -153,10 +154,14 @@ function testEmailTemplatesAndValidation() {
   );
   assert.equal(
     pending.subject,
-    "Otrzymaliśmy prośbę o rezerwację – Bistro Poleczka"
+    "Otrzymaliśmy prośbę o rezerwację - Bistro Poleczka"
   );
   assert.ok(!pending.html.includes("<script>"));
   assert.ok(pending.html.includes("&lt;script&gt;"));
+  assert.ok(pending.html.includes("#FFFCF5"));
+  assert.ok(pending.html.includes("#5D0B29"));
+  assert.ok(!pending.html.includes("—"));
+  assert.ok(!pending.text.includes("—"));
   assert.ok(pending.html.includes("oczekuje na potwierdzenie"));
   assert.ok(pending.text.includes("Stolik przy oknie"));
   assert.ok(pending.text.includes("mailem i SMS-em"));
@@ -171,8 +176,11 @@ function testEmailTemplatesAndValidation() {
     },
     { venuePhone: "+48 71 880 87 08", replyTo: "kontakt@bistropoleczka.pl" }
   );
+  assert.equal(confirmed.subject, "Potwierdzenie rezerwacji - Bistro Poleczka");
+  assert.ok(confirmed.html.includes("#920E3B"));
   assert.ok(confirmed.html.includes("ul. Stefana Jaracza 77B"));
   assert.ok(confirmed.html.includes("+48 71 880 87 08"));
+  assert.ok(!confirmed.html.includes("—"));
   assert.ok(confirmed.text.includes("ul. Stefana Jaracza 77B, Wrocław"));
 
   const rejected = buildReservationEmailContent(
@@ -186,10 +194,54 @@ function testEmailTemplatesAndValidation() {
     },
     { venuePhone: "+48 71 880 87 08", replyTo: "kontakt@bistropoleczka.pl" }
   );
+  assert.equal(rejected.subject, "Informacja o rezerwacji - Bistro Poleczka");
+  assert.ok(rejected.html.includes("#FFFCF5"));
+  assert.ok(rejected.html.includes("#920E3B"));
+  assert.ok(!rejected.html.includes("—"));
   assert.ok(rejected.html.includes("Pełne obłożenie sali w tym dniu."));
   assert.ok(rejected.text.includes("Pełne obłożenie sali w tym dniu."));
   assert.ok(rejected.text.includes("+48 71 880 87 08"));
-  console.log("[PASS] Resend email templates, HTML escaping & email validation");
+
+  const rejectedNoReason = buildReservationEmailContent(
+    {
+      name: "Jan Nowak",
+      date: "2026-12-11",
+      time: "19:00",
+      guests: "4 osoby",
+      status: "rejected",
+    },
+    { venuePhone: "+48 71 880 87 08", replyTo: "kontakt@bistropoleczka.pl" }
+  );
+  assert.ok(rejectedNoReason.html.includes("Nie możemy przyjąć rezerwacji"));
+  assert.ok(!rejectedNoReason.html.includes("Informacja od obsługi"));
+  assert.ok(rejectedNoReason.text.includes("19:00"));
+  console.log("[PASS] Resend email templates, editorial UI, HTML escaping & validation");
+}
+
+function testReservationSlotsFromOpeningHours() {
+  const slotsUntil20 = getReservationTimeSlotsForDay({
+    isClosed: false,
+    openMinutes: 12 * 60,
+    closeMinutes: 20 * 60,
+  });
+  assert.equal(slotsUntil20[0], "12:00");
+  assert.equal(slotsUntil20[slotsUntil20.length - 1], "19:30");
+  assert.ok(!slotsUntil20.includes("20:00"));
+
+  const slotsUntil21 = getReservationTimeSlotsForDay({
+    isClosed: false,
+    openMinutes: 12 * 60,
+    closeMinutes: 21 * 60,
+  });
+  assert.equal(slotsUntil21[slotsUntil21.length - 1], "20:30");
+
+  const closedMonday = getReservationTimeSlotsForDay({
+    isClosed: true,
+    openMinutes: undefined,
+    closeMinutes: undefined,
+  });
+  assert.deepEqual(closedMonday, []);
+  console.log("[PASS] Dynamic reservation time slots (close - 30 min)");
 }
 
 async function testSmsDryRunAndFlag() {
@@ -244,6 +296,7 @@ async function main() {
   testPhoneNormalization();
   testPolishTransliterationAndSmsLength();
   testEmailTemplatesAndValidation();
+  testReservationSlotsFromOpeningHours();
   await testSmsDryRunAndFlag();
   console.log("\nAll notification checks passed!");
 }

@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     const rawStatus = body?.status;
 
     const normalizedStatus =
-      rawStatus === "cancelled"
+      rawStatus === "cancelled" || rawStatus === "declined"
         ? "rejected"
         : rawStatus === "confirmed" || rawStatus === "rejected"
         ? rawStatus

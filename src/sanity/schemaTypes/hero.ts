@@ -4,6 +4,13 @@ export const heroType = defineType({
   name: 'hero',
   title: 'Sekcja "Hero" (Główny baner na górze strony)',
   type: 'document',
+  fieldsets: [
+    {
+      name: 'legacyHeadline',
+      title: 'Starsze pola nagłówka (kompatybilność wsteczna)',
+      options: { collapsible: true, collapsed: true },
+    },
+  ],
   fields: [
     defineField({
       name: 'tagline',
@@ -12,59 +19,44 @@ export const heroType = defineType({
       initialValue: 'Wrocław · ul. Jaracza 77B',
     }),
     defineField({
-      name: 'titleLine1',
-      title: 'Tytuł - Pierwsza linijka (Kolor akcentowy rurowy/różowy)',
+      name: 'editorialHeadline',
+      title: 'Nagłówek główny H1 (np. Kuchnia polska bez zadęcia)',
+      description:
+        'Główny tytuł w nowym układzie edytorskim. Jeśli pusty, używany jest domyślny nagłówek lub starsze pola poniżej.',
       type: 'string',
-      initialValue: 'Bistro Poleczka',
-    }),
-    defineField({
-      name: 'titleLine2',
-      title: 'Tytuł - Druga linijka (Kolor burgundowy)',
-      type: 'string',
-      initialValue: 'Kuchnia Polska',
-    }),
-    defineField({
-      name: 'titleLine3',
-      title: 'Tytuł - Trzecia linijka (Kolor burgundowy)',
-      type: 'string',
-      initialValue: '  ',
+      initialValue: 'Kuchnia polska bez zadęcia',
     }),
     defineField({
       name: 'subtitle',
-      title: 'Podtytuł pod nagłówkiem',
+      title: 'Krótki opis pod nagłówkiem',
       type: 'text',
       rows: 3,
       initialValue:
-        'Chcemy, żebyście czuli się u nas swobodnie, zupełnie jak u starych znajomych. Rozgośćcie się! ',
-    }),
-    defineField({
-      name: 'ctaPrimaryText',
-      title: 'Tekst głównego przycisku (np. Zobacz menu)',
-      type: 'string',
-      initialValue: 'Zobacz menu',
-    }),
-    defineField({
-      name: 'ctaPrimaryHref',
-      title: 'Link głównego przycisku',
-      type: 'string',
-      initialValue: '#menu',
+        'Chcemy, żebyście czuli się u nas swobodnie, zupełnie jak u starych znajomych. Rozgośćcie się!',
     }),
     defineField({
       name: 'ctaSecondaryText',
-      title: 'Tekst drugiego przycisku (np. Zarezerwuj stolik)',
+      title: 'Tekst głównego przycisku rezerwacji (otwiera modal)',
       type: 'string',
       initialValue: 'Zarezerwuj stolik',
     }),
     defineField({
       name: 'ctaSecondaryHref',
-      title: 'Link drugiego przycisku',
+      title: 'Link rezerwacji (fallback)',
       type: 'string',
       initialValue: '#contact',
     }),
     defineField({
-      name: 'editorialHeadline',
-      title: 'Nagłówek główny (opcjonalny, np. Kuchnia polska bez zadęcia)',
+      name: 'ctaPrimaryText',
+      title: 'Tekst przycisku menu (np. Zobacz menu)',
       type: 'string',
+      initialValue: 'Zobacz menu',
+    }),
+    defineField({
+      name: 'ctaPrimaryHref',
+      title: 'Link przycisku menu',
+      type: 'string',
+      initialValue: '#menu',
     }),
     defineField({
       name: 'heroImage',
@@ -79,8 +71,29 @@ export const heroType = defineType({
     }),
     defineField({
       name: 'heroImagePrice',
-      title: 'Cena dania ze zdjęcia w Hero (opcjonalna)',
+      title: 'Cena dania ze zdjęcia w Hero (opcjonalna, w zł)',
       type: 'number',
+    }),
+    defineField({
+      name: 'titleLine1',
+      title: 'Tytuł - Pierwsza linijka (starszy układ)',
+      type: 'string',
+      fieldset: 'legacyHeadline',
+      initialValue: 'Bistro Poleczka',
+    }),
+    defineField({
+      name: 'titleLine2',
+      title: 'Tytuł - Druga linijka (starszy układ)',
+      type: 'string',
+      fieldset: 'legacyHeadline',
+      initialValue: 'Kuchnia Polska',
+    }),
+    defineField({
+      name: 'titleLine3',
+      title: 'Tytuł - Trzecia linijka (starszy układ)',
+      type: 'string',
+      fieldset: 'legacyHeadline',
+      initialValue: '  ',
     }),
   ],
 })

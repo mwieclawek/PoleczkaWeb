@@ -78,7 +78,7 @@ function resolveHeadline(data: HeroData): string {
   if (isLegacyDefault) {
     return defaultHeroData.editorialHeadline;
   }
-  return [l1, l2, l3].filter(Boolean).join(" — ");
+  return [l1, l2, l3].filter(Boolean).join(" - ");
 }
 
 function findHeroDishPrice(
@@ -153,7 +153,7 @@ export default function HeroClient({
               {headline}
               <span className="sr-only">
                 {" "}
-                — Bistro Poleczka Wrocław (Ołbin / Śródmieście, ul. Stefana
+                - Bistro Poleczka Wrocław (Ołbin / Śródmieście, ul. Stefana
                 Jaracza 77B)
               </span>
             </h1>
@@ -202,10 +202,8 @@ export default function HeroClient({
                   }`}
                 />
                 <span className="tabular-nums text-[var(--text-ink)] font-medium">
-                  {liveStatus ? liveStatus.label : "Wt–Nd 12:00–20:00"}
+                  {liveStatus ? liveStatus.label : "Wt-Nd 12:00-20:00"}
                 </span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">ok. 40–60 zł za osobę</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

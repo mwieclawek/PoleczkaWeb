@@ -34,7 +34,7 @@ const poiretOne = Poiret_One({
 export const metadata: Metadata = {
   metadataBase: new URL("https://bistropoleczka.pl"),
   title:
-    "Bistro Poleczka — Kuchnia Polska Wrocław | ul. Jaracza 77B (Ołbin / Śródmieście)",
+    "Bistro Poleczka - Kuchnia Polska Wrocław | ul. Jaracza 77B (Ołbin / Śródmieście)",
   description:
     "Bistro Poleczka przy ul. Jaracza 77B we Wrocławiu (Ołbin / Śródmieście). Autorska kuchnia polska z sezonowych produktów. Sprawdź menu, zamów online lub zarezerwuj stolik.",
   alternates: {
@@ -47,14 +47,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title:
-      "Bistro Poleczka — Kuchnia Polska Wrocław | ul. Jaracza 77B (Ołbin / Śródmieście)",
+      "Bistro Poleczka - Kuchnia Polska Wrocław | ul. Jaracza 77B (Ołbin / Śródmieście)",
     description:
       "Bistro Poleczka przy ul. Jaracza 77B we Wrocławiu (Ołbin / Śródmieście). Autorska kuchnia polska z sezonowych produktów. Sprawdź menu, zamów online lub zarezerwuj stolik.",
     url: "https://bistropoleczka.pl",
     siteName: "Bistro Poleczka",
     locale: "pl_PL",
     type: "website",
-    images: [{ url: "/logo.png", alt: "Bistro Poleczka — Kuchnia Polska Wrocław" }],
+    images: [{ url: "/logo.png", alt: "Bistro Poleczka - Kuchnia Polska Wrocław" }],
   },
 };
 

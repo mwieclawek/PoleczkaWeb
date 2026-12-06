@@ -164,12 +164,12 @@ export default function GarmazerkaSwiatecznaClient() {
             Garmażerka Wigilijna 2026
             <span className="sr-only">
               {" "}
-              — Garmażerka wigilijna i potrawy świąteczne na wynos we Wrocławiu
+              - Garmażerka wigilijna i potrawy świąteczne na wynos we Wrocławiu
             </span>
           </h1>
 
           <p className="mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-[var(--text-muted)]">
-            Domowe potrawy świąteczne na Twój wigilijny stół — przygotowane od
+            Domowe potrawy świąteczne na Twój wigilijny stół - przygotowane od
             podstaw w kuchni Bistro Poleczka przy ul. Stefana Jaracza 77B we
             Wrocławiu. Zamów z wyprzedzeniem i odbierz gotowe dania przed
             świętami.
@@ -182,7 +182,7 @@ export default function GarmazerkaSwiatecznaClient() {
                 Przyjmowanie zamówień
               </span>
               <span className="mt-0.5 block text-sm font-semibold tabular-nums text-[var(--text-ink)]">
-                Zamów do 14.12
+                Zamów do 17.12
               </span>
             </div>
             <div className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-dark)] px-4 py-3 text-[var(--text-on-dark)]">
@@ -232,14 +232,14 @@ export default function GarmazerkaSwiatecznaClient() {
               Cennik garmażerki wigilijnej
             </h2>
             <p className="text-sm tabular-nums text-[var(--text-muted)]">
-              Wszystkie dania pakowane na wynos · Zamówienia do 14 grudnia
+              Wszystkie dania pakowane na wynos · Zamówienia do 17 grudnia
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-x-12 gap-y-12 md:grid-cols-2">
             {categories.map((cat) => (
               <div key={cat.title}>
-                <div className="border-b border-[#1F191A]/20 pb-3 mb-2">
+                <div className="border-b border-[#5D0B29]/20 pb-3 mb-2">
                   <h3 className="font-heading text-2xl font-medium text-[var(--text-ink)]">
                     {cat.title}
                   </h3>
@@ -331,10 +331,10 @@ export default function GarmazerkaSwiatecznaClient() {
                   />
                   <div>
                     <h3 className="text-sm font-semibold tabular-nums text-[var(--text-ink)]">
-                      Zamówienia do 14.12
+                      Zamówienia do 17.12
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                      Zamówienia przyjmujemy do 14 grudnia mailowo (
+                      Zamówienia przyjmujemy do 17 grudnia mailowo (
                       <a
                         href={mailtoHref}
                         className="font-medium text-[var(--text-ink)] underline underline-offset-4"
@@ -406,13 +406,13 @@ export default function GarmazerkaSwiatecznaClient() {
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]"
               />
-              Zamów do 14.12 · Odbiór 23.12 do godziny 18:00
+              Zamów do 17.12 · Odbiór 23.12 do godziny 18:00
             </p>
             <h2 className="font-heading text-3xl md:text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[#FFFCF5]">
               Zamów garmażerkę wigilijną
             </h2>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-on-dark-muted)]">
-              Wyślij nam listę wybranych potraw mailowo lub zadzwoń —
+              Wyślij nam listę wybranych potraw mailowo lub zadzwoń -
               potwierdzimy Twoje zamówienie i przygotujemy wszystko na 23
               grudnia.
             </p>
@@ -420,7 +420,7 @@ export default function GarmazerkaSwiatecznaClient() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={mailtoHref}
-                className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#FFFCF5] px-5 py-2.5 text-sm font-medium text-[#1F191A] transition-colors hover:bg-[#F5EFE4] whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#FFFCF5] px-5 py-2.5 text-sm font-medium text-[var(--text-ink)] transition-colors hover:bg-[#F5EFE4] whitespace-nowrap"
               >
                 <Mail className="h-4 w-4" strokeWidth={1.5} />
                 Napisz maila: kontakt@bistropoleczka.pl

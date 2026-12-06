@@ -1,4 +1,4 @@
-import { defineField, defineType } from 'sanity'
+import { defineArrayMember, defineField, defineType } from 'sanity'
 
 export const siteSettingsType = defineType({
   name: 'siteSettings',
@@ -51,7 +51,7 @@ export const siteSettingsType = defineType({
       title: 'Zweryfikowane opinie gości (opcjonalny fallback gdy Google Places API nie jest podpięte)',
       type: 'array',
       of: [
-        {
+        defineArrayMember({
           type: 'object',
           fields: [
             defineField({ name: 'authorName', title: 'Autor (imię z wizytówki)', type: 'string' }),
@@ -59,7 +59,7 @@ export const siteSettingsType = defineType({
             defineField({ name: 'text', title: 'Oryginalna treść opinii', type: 'text', rows: 3 }),
             defineField({ name: 'relativeTime', title: 'Kiedy dodano (opcjonalnie)', type: 'string' }),
           ],
-        },
+        }),
       ],
     }),
   ],

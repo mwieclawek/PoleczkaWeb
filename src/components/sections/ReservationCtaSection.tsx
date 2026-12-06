@@ -16,9 +16,12 @@ export default function ReservationCtaSection({
 
   const phone = contactData?.phone?.trim() || "+48 71 880 87 08";
   const phoneClean = contactData?.phoneClean?.trim() || "+48718808708";
+  const singleLineAddress = contactData?.addressLabel?.trim()
+    ? contactData.addressLabel.trim().replace(/\s*\n\s*/g, ", ")
+    : "ul. Stefana Jaracza 77B, Wrocław";
 
   return (
-    <section className="bg-[var(--bg-canvas)] py-20 lg:py-28">
+    <section className="bg-[var(--bg-canvas)] py-20 lg:py-28 border-t border-[var(--border-hairline)]">
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">
         {/* Contrasting dark reservation block */}
         <div className="rounded-[4px] bg-[var(--bg-dark)] p-8 md:p-14 text-[var(--text-on-dark)]">
@@ -37,7 +40,7 @@ export default function ReservationCtaSection({
               </h2>
 
               <p className="mt-4 text-base leading-relaxed text-[var(--text-on-dark-muted)]">
-                Zgłoszenie online to prośba o stolik — potwierdzamy je e-mailem
+                Zgłoszenie online to prośba o stolik - potwierdzamy je e-mailem
                 oraz SMS-em po sprawdzeniu sali. W pilnych sprawach albo przy
                 rezerwacji na dziś zadzwońcie do nas bezpośrednio pod numer{" "}
                 <a
@@ -61,10 +64,10 @@ export default function ReservationCtaSection({
                   }`}
                 />
                 <span className="tabular-nums text-[#FFFCF5]">
-                  {liveStatus ? liveStatus.label : "Wt–Nd 12:00–20:00"}
+                  {liveStatus ? liveStatus.label : "Wt-Nd 12:00-20:00"}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>ul. Stefana Jaracza 77B, Wrocław</span>
+                <span>{singleLineAddress}</span>
               </div>
             </div>
 
@@ -72,7 +75,7 @@ export default function ReservationCtaSection({
               <button
                 type="button"
                 onClick={openModal}
-                className="inline-flex items-center justify-center rounded-[4px] bg-[#FFFCF5] px-6 py-3 text-sm font-medium text-[#1F191A] transition-colors hover:bg-[#F5EFE4] cursor-pointer"
+                className="inline-flex items-center justify-center rounded-[4px] bg-[#FFFCF5] px-6 py-3 text-sm font-medium text-[var(--text-ink)] transition-colors hover:bg-[#F5EFE4] cursor-pointer"
               >
                 Zarezerwuj stolik
               </button>

@@ -117,13 +117,13 @@ export function ChristmasCateringBanner() {
               className="h-4 w-4 shrink-0 text-[var(--brand-primary)]"
               strokeWidth={1.5}
             />
-            <span>Zamów do 14.12 · Odbiór 23.12 do godz. 18:00</span>
+            <span>Zamów do 17.12 · Odbiór 23.12 do godz. 18:00</span>
           </div>
 
           <p className="text-sm leading-relaxed text-[var(--text-muted)]">
             Domowy barszcz czerwony, gołąbki, krokiety, pieczone mięsa, pasztet,
             sałatki oraz śledzie (także w wersji wege) przygotowane w kuchni
-            Bistro Poleczka — odbierz gotowe na święta.
+            Bistro Poleczka - odbierz gotowe na święta.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 border-t border-[var(--border-hairline)] pt-4">

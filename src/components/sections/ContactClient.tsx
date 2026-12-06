@@ -15,6 +15,7 @@ export interface ContactData {
   title?: string;
   subtitle?: string;
   addressLabel?: string;
+  locationNote?: string;
   googleMapsUrl?: string;
   phone?: string;
   phoneClean?: string;
@@ -29,6 +30,8 @@ export const defaultContactData: Required<ContactData> = {
   subtitle:
     "Znajdziesz nas w samym sercu Wrocławia. Zarezerwuj stolik telefonicznie lub mailowo.",
   addressLabel: "ul. Stefana Jaracza 77B\n50-305 Wrocław",
+  locationNote:
+    "Ołbin / Śródmieście, okolice Mostów Warszawskich i Parku Stanisława Tołpy.",
   googleMapsUrl:
     "https://maps.google.com/?q=ul.+Stefana+Jaracza+77B,+50-305+Wrocław",
   phone: "+48 71 880 87 08",
@@ -55,6 +58,8 @@ export default function ContactClient({
     subtitle: initialData?.subtitle?.trim() || defaultContactData.subtitle,
     addressLabel:
       initialData?.addressLabel?.trim() || defaultContactData.addressLabel,
+    locationNote:
+      initialData?.locationNote?.trim() || defaultContactData.locationNote,
     googleMapsUrl:
       initialData?.googleMapsUrl?.trim() || defaultContactData.googleMapsUrl,
     phone: initialData?.phone?.trim() || defaultContactData.phone,
@@ -102,8 +107,7 @@ export default function ContactClient({
               {data.addressLabel}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-              Ołbin / Śródmieście, okolice Mostów Warszawskich i Parku
-              Stanisława Tołpy.
+              {data.locationNote}
             </p>
 
             <a

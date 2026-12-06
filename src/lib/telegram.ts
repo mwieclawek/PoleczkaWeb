@@ -55,7 +55,7 @@ export async function sendTelegramNotification(
     payload.notes && payload.notes.trim() ? payload.notes.trim() : "Brak";
 
   const messageText = [
-    "🍷 <b>NOWA REZERWACJA — BISTRO POLECZKA</b>",
+    "🍷 <b>NOWA REZERWACJA - BISTRO POLECZKA</b>",
     "",
     `👤 <b>Imię i Nazwisko:</b> ${escapeTelegramHtml(payload.name || "-")}`,
     `📞 <b>Telefon:</b> ${escapeTelegramHtml(payload.phone || "-")}`,

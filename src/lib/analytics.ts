@@ -17,7 +17,7 @@ declare global {
 
 /**
  * Send a custom event to GA4.
- * Safe to call server-side — checks for window/gtag availability.
+ * Safe to call server-side - checks for window/gtag availability.
  */
 export function trackEvent(
   eventName: string,

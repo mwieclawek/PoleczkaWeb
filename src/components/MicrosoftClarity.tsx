@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Script from "next/script";
 
 /**
- * Microsoft Clarity — session recordings & heatmaps.
+ * Microsoft Clarity - session recordings & heatmaps.
  * Rendered ONLY when user grants cookie consent ('granted' in localStorage).
  */
 export function MicrosoftClarity() {

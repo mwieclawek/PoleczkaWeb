@@ -105,7 +105,7 @@ export default function ComingSoonClient({
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.1 }}
           src="/logo.png"
-          alt="Poleczka — Bistro Kuchnia Polska"
+          alt="Poleczka - Bistro Kuchnia Polska"
           width={293}
           height={176}
           className="h-28 sm:h-36 md:h-44 w-auto mb-10 transition-transform duration-500 hover:scale-105"

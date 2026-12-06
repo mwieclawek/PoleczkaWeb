@@ -44,7 +44,9 @@ export interface ReservationDayOption {
   fullPolishDate: string;
   isClosed: boolean;
   isToday: boolean;
+  openMinutes?: number;
   closeMinutes?: number;
+  hoursLabel: string;
 }
 
 export const DEFAULT_OPENING_HOURS: OpeningHourSlot[] = [
@@ -395,11 +397,73 @@ export function getOpeningStatus(
   };
 }
 
+const MONTHS_NOMINATIVE = [
+  "Styczeń",
+  "Luty",
+  "Marzec",
+  "Kwiecień",
+  "Maj",
+  "Czerwiec",
+  "Lipiec",
+  "Sierpień",
+  "Wrzesień",
+  "Październik",
+  "Listopad",
+  "Grudzień",
+];
+
 /**
- * Returns 14 consecutive calendar days starting from today in Europe/Warsaw,
+ * Formats e.g. "Grudzień 2026" for the reservation calendar header.
+ */
+export function formatPolishMonthYear(year: number, monthIndex0: number): string {
+  const safeIndex = ((monthIndex0 % 12) + 12) % 12;
+  return `${MONTHS_NOMINATIVE[safeIndex]} ${year}`;
+}
+
+/**
+ * Builds a single ReservationDayOption from a YYYY-MM-DD date string using
+ * Europe/Warsaw opening hours (expanded from Sanity CMS).
+ */
+export function buildReservationDayOption(
+  isoDate: string,
+  slots?: OpeningHourSlot[] | null,
+  now: Date = new Date()
+): ReservationDayOption {
+  const week = expandOpeningHoursToWeek(slots);
+  const warsaw = getWarsawNow(now);
+  const parts = isoDate.split("-").map(Number);
+  const year = parts[0] || warsaw.year;
+  const month = parts[1] || warsaw.month;
+  const dayNum = parts[2] || warsaw.day;
+
+  const d = new Date(Date.UTC(year, month - 1, dayNum, 12, 0, 0));
+  const dayIndex = d.getUTCDay();
+  const schedule = week.find((item) => item.dayIndex === dayIndex) ?? week[0];
+  const isSameYear = year === warsaw.year;
+
+  return {
+    isoDate: `${year}-${String(month).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`,
+    dayIndex,
+    weekdayShort: schedule.shortName,
+    dayNum,
+    monthShort: MONTHS_SHORT[month - 1],
+    fullPolishDate: isSameYear
+      ? `${dayNum} ${MONTHS_GENITIVE[month - 1]}`
+      : `${dayNum} ${MONTHS_GENITIVE[month - 1]} ${year}`,
+    isClosed: schedule.closed,
+    isToday: isoDate === warsaw.isoDate,
+    openMinutes: schedule.openMinutes,
+    closeMinutes: schedule.closeMinutes,
+    hoursLabel: schedule.hoursLabel,
+  };
+}
+
+/**
+ * Returns `count` consecutive calendar days starting from today in Europe/Warsaw,
  * safe from browser local timezone shifts.
  */
-export function getNext14WarsawDays(
+export function getNextWarsawDays(
+  count: number,
   slots?: OpeningHourSlot[] | null,
   now: Date = new Date()
 ): ReservationDayOption[] {
@@ -408,13 +472,14 @@ export function getNext14WarsawDays(
   const baseUtcNoon = Date.UTC(warsaw.year, warsaw.month - 1, warsaw.day, 12, 0, 0);
   const out: ReservationDayOption[] = [];
 
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < count; i++) {
     const d = new Date(baseUtcNoon + i * 86_400_000);
     const year = d.getUTCFullYear();
     const month = d.getUTCMonth() + 1;
     const dayNum = d.getUTCDate();
     const dayIndex = d.getUTCDay();
     const schedule = week.find((item) => item.dayIndex === dayIndex) ?? week[0];
+    const isSameYear = year === warsaw.year;
 
     out.push({
       isoDate: `${year}-${String(month).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`,
@@ -422,14 +487,52 @@ export function getNext14WarsawDays(
       weekdayShort: schedule.shortName,
       dayNum,
       monthShort: MONTHS_SHORT[month - 1],
-      fullPolishDate: `${dayNum} ${MONTHS_GENITIVE[month - 1]}`,
+      fullPolishDate: isSameYear
+        ? `${dayNum} ${MONTHS_GENITIVE[month - 1]}`
+        : `${dayNum} ${MONTHS_GENITIVE[month - 1]} ${year}`,
       isClosed: schedule.closed,
       isToday: i === 0,
+      openMinutes: schedule.openMinutes,
       closeMinutes: schedule.closeMinutes,
+      hoursLabel: schedule.hoursLabel,
     });
   }
 
   return out;
+}
+
+/**
+ * Returns 14 consecutive calendar days starting from today in Europe/Warsaw.
+ */
+export function getNext14WarsawDays(
+  slots?: OpeningHourSlot[] | null,
+  now: Date = new Date()
+): ReservationDayOption[] {
+  return getNextWarsawDays(14, slots, now);
+}
+
+/**
+ * Computes 30-minute reservation time slots dynamically from the day's opening hours.
+ * Last bookable slot is always `closeMinutes - 30` (e.g. closing 20:00 -> last slot 19:30).
+ */
+export function getReservationTimeSlotsForDay(
+  day: Pick<ReservationDayOption, "isClosed" | "openMinutes" | "closeMinutes">
+): string[] {
+  if (day.isClosed || day.openMinutes == null || day.closeMinutes == null) {
+    return [];
+  }
+
+  const firstSlot = Math.ceil(day.openMinutes / 30) * 30;
+  const lastSlot = day.closeMinutes - 30;
+  if (lastSlot < firstSlot) return [];
+
+  const slots: string[] = [];
+  for (let mins = firstSlot; mins <= lastSlot; mins += 30) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+  }
+  return slots;
 }
 
 /**
@@ -451,7 +554,7 @@ export function formatIngredients(text?: string): string {
 
   const normalized = trimmed
     .replace(/\s*\/\s*/g, " · ")
-    .replace(/\s+-\s+/g, " — ")
+    .replace(/\s*[—]\s*/g, " - ")
     .toLocaleLowerCase("pl-PL");
 
   return normalized.charAt(0).toLocaleUpperCase("pl-PL") + normalized.slice(1);
