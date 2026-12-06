@@ -61,5 +61,26 @@ export const heroType = defineType({
       type: 'string',
       initialValue: '#contact',
     }),
+    defineField({
+      name: 'editorialHeadline',
+      title: 'Nagłówek główny (opcjonalny, np. Kuchnia polska bez zadęcia)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'heroImage',
+      title: 'Zdjęcie główne w sekcji Hero (opcjonalne)',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'heroImageCaption',
+      title: 'Podpis pod zdjęciem w Hero (opcjonalny)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'heroImagePrice',
+      title: 'Cena dania ze zdjęcia w Hero (opcjonalna)',
+      type: 'number',
+    }),
   ],
 })

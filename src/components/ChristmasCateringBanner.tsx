@@ -3,8 +3,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { CalendarCheck, Sparkles, X } from "lucide-react";
+import { CalendarCheck, X } from "lucide-react";
 import { useReservationModal } from "@/components/ReservationModalContext";
 
 const STORAGE_KEY = "poleczka_garmazerka_2026_banner_dismissed";
@@ -27,7 +26,7 @@ export function ChristmasCateringBanner() {
     try {
       localStorage.setItem(STORAGE_KEY, "true");
     } catch {
-      // Ignore storage errors (e.g. private browsing / blocked storage)
+      // Ignore storage errors
     }
     setIsVisible(false);
   }, []);
@@ -69,90 +68,83 @@ export function ChristmasCateringBanner() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [shouldRender, dismiss]);
 
+  if (!shouldRender) return null;
+
   return (
-    <AnimatePresence>
-      {shouldRender && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            key="garmazerka-banner-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+    <div
+      className="fixed inset-0 z-[56] flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="garmazerka-banner-title"
+    >
+      {/* Backdrop */}
+      <div
+        onClick={dismiss}
+        className="fixed inset-0 bg-[#1F191A]/45 backdrop-blur-[2px]"
+        aria-hidden="true"
+      />
+
+      {/* Editorial Popup Panel */}
+      <div className="relative z-10 w-full max-w-[480px] overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[#FFFFFF] max-h-[90vh] overflow-y-auto">
+        <div className="relative bg-[var(--bg-dark)] px-6 py-5 text-[var(--text-on-dark)]">
+          <button
+            type="button"
             onClick={dismiss}
-            className="fixed inset-0 z-[55] bg-black/45 backdrop-blur-xs"
-          />
-
-          {/* Centered Popup Card */}
-          <motion.div
-            key="garmazerka-banner-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="garmazerka-banner-title"
-            initial={{ opacity: 0, y: 28, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ duration: 0.28, ease: "easeOut" }}
-            className="fixed inset-x-4 top-1/2 z-[56] -translate-y-1/2 mx-auto max-w-lg"
+            aria-label="Zamknij baner"
+            className="absolute right-4 top-4 rounded-[4px] p-1.5 text-[var(--text-on-dark-muted)] transition-colors hover:bg-white/10 hover:text-[#FFFCF5] cursor-pointer"
           >
-            <div className="bg-[#FFFDF6] rounded-3xl shadow-2xl shadow-[#960C3F]/20 border border-[#960C3F]/20 overflow-hidden max-h-[90vh] overflow-y-auto">
-              {/* Burgundy Header Band */}
-              <div className="relative bg-gradient-to-r from-[#960C3F] to-[#740930] px-6 py-5 sm:px-8 sm:py-6 text-[#FFFDF6]">
-                <button
-                  type="button"
-                  onClick={dismiss}
-                  aria-label="Zamknij baner"
-                  className="absolute right-4 top-4 p-2 rounded-full text-[#FFFDF6]/75 hover:text-[#FFFDF6] hover:bg-white/15 transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+            <X className="h-5 w-5" strokeWidth={1.5} />
+          </button>
 
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#D9A261] mb-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Oferta Świąteczna 2026</span>
-                </div>
-                <h2
-                  id="garmazerka-banner-title"
-                  className="font-heading text-2xl sm:text-3xl font-bold leading-tight pr-8"
-                >
-                  Garmażerka Świąteczna na wynos
-                </h2>
-              </div>
+          <p className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-on-dark-muted)]">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]"
+            />
+            Oferta Świąteczna 2026
+          </p>
+          <h2
+            id="garmazerka-banner-title"
+            className="font-heading text-2xl font-medium leading-[1.15] tracking-[-0.02em] text-[#FFFCF5] pr-8"
+          >
+            Garmażerka Wigilijna na wynos
+          </h2>
+        </div>
 
-              {/* Cream Body */}
-              <div className="p-6 sm:p-8 space-y-5">
-                <div className="flex items-center gap-2.5 rounded-2xl bg-[#960C3F]/8 border border-[#960C3F]/15 px-4 py-3 text-sm font-bold text-[#960C3F]">
-                  <CalendarCheck className="w-4 h-4 text-[#CA5254] shrink-0" />
-                  <span>Zamów do 14.12 · Odbiór 23.12 do godz. 18:00</span>
-                </div>
+        <div className="p-6 space-y-5">
+          <div className="flex items-center gap-2.5 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-xs font-medium tabular-nums text-[var(--text-ink)]">
+            <CalendarCheck
+              className="h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+              strokeWidth={1.5}
+            />
+            <span>Zamów do 14.12 · Odbiór 23.12 do godz. 18:00</span>
+          </div>
 
-                <p className="text-sm sm:text-base text-[#2D151E]/85 leading-relaxed">
-                  Domowy barszcz czerwony, gołąbki, krokiety, pieczone mięsa, pasztet, sałatki oraz śledzie (także w wersji wege) przygotowane w kuchni Bistro Poleczka — odbierz gotowe na święta!
-                </p>
+          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+            Domowy barszcz czerwony, gołąbki, krokiety, pieczone mięsa, pasztet,
+            sałatki oraz śledzie (także w wersji wege) przygotowane w kuchni
+            Bistro Poleczka — odbierz gotowe na święta.
+          </p>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-                  <Link
-                    href="/garmazerka-swiateczna"
-                    onClick={dismiss}
-                    className="flex-1 inline-flex items-center justify-center rounded-full bg-[#960C3F] px-6 py-3.5 text-sm sm:text-base font-semibold text-[#FFFDF6] shadow-md shadow-[#960C3F]/20 hover:bg-[#CA5254] transition-all text-center whitespace-nowrap"
-                  >
-                    Zobacz pełną ofertę &rarr;
-                  </Link>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+            <Link
+              href="/garmazerka-swiateczna"
+              onClick={dismiss}
+              className="flex-1 inline-flex items-center justify-center rounded-[4px] bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] text-center whitespace-nowrap"
+            >
+              Zobacz pełną ofertę &rarr;
+            </Link>
 
-                  <button
-                    type="button"
-                    onClick={dismiss}
-                    className="inline-flex items-center justify-center rounded-full border border-[#960C3F]/25 px-5 py-3.5 text-sm font-semibold text-[#960C3F] hover:bg-[#960C3F]/5 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Nie teraz
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+            <button
+              type="button"
+              onClick={dismiss}
+              className="inline-flex items-center justify-center rounded-[4px] border border-[var(--border-strong)] px-4 py-2.5 text-sm font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--text-ink)] cursor-pointer whitespace-nowrap"
+            >
+              Nie teraz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

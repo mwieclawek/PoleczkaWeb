@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { Separator } from "@/components/ui/separator";
 import { trackEvent } from "@/lib/analytics";
+import { formatIngredients } from "@/lib/opening-hours";
 
 export interface MenuItemData {
   id?: string;
@@ -11,6 +10,7 @@ export interface MenuItemData {
   description: string;
   price?: number;
   highlighted?: boolean;
+  imageUrl?: string;
 }
 
 export interface MenuCategory {
@@ -27,63 +27,10 @@ export interface MenuSectionData {
   footerNote?: string;
 }
 
-const fadeInUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, delay: i * 0.08, ease: "easeOut" as const },
-  }),
-};
-
-function MenuItem({
-  item,
-  index,
-}: {
-  item: MenuItemData;
-  index: number;
-}) {
-  return (
-    <motion.div
-      custom={index}
-      variants={fadeInUp}
-      initial={false}
-      whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
-      className={`flex items-baseline justify-between gap-4 py-7 ${
-        item.highlighted
-          ? "relative pl-5 before:absolute before:left-0 before:top-4 before:bottom-4 before:w-[2px] before:rounded-full before:bg-[#CA5254]"
-          : ""
-      }`}
-    >
-      <div className="flex-1">
-        <div className="flex items-center gap-3">
-          <h4 className="font-heading text-xl font-bold text-[#960C3F]">
-            {item.name}
-          </h4>
-          {item.highlighted && (
-            <span className="inline-block rounded-full bg-[#D9A261]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-[#CA5254]">
-              Klasyk Poleczki
-            </span>
-          )}
-        </div>
-        <p className="mt-1.5 text-sm leading-relaxed tracking-wide text-[#A6A6A6]">
-          {item.description}
-        </p>
-      </div>
-      {item.price != null && (
-        <span className="shrink-0 text-lg font-bold tabular-nums text-[#CA5254]">
-          {item.price}&nbsp;zł
-        </span>
-      )}
-    </motion.div>
-  );
-}
-
 export const defaultMenuSectionData: Required<MenuSectionData> = {
   seasonTag: "Sezon: Jesień 2026",
   title: "Menu Jesienne",
-  description: "   ",
+  description: "",
   footerNote:
     "Z każdym chłodniejszym dniem przygotowujemy się do menu zimowego.",
   categories: [
@@ -280,16 +227,24 @@ export const defaultMenuSectionData: Required<MenuSectionData> = {
   ],
 };
 
+function getCategoryKey(cat: MenuCategory): string {
+  return (cat.key || cat.label)
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
 export default function MenuSectionClient({
   initialData,
 }: {
   initialData: MenuSectionData | null;
 }) {
   const data: Required<MenuSectionData> = {
-    seasonTag: initialData?.seasonTag ?? defaultMenuSectionData.seasonTag,
-    title: initialData?.title ?? defaultMenuSectionData.title,
-    description: initialData?.description ?? defaultMenuSectionData.description,
-    footerNote: initialData?.footerNote ?? defaultMenuSectionData.footerNote,
+    seasonTag: initialData?.seasonTag?.trim() || defaultMenuSectionData.seasonTag,
+    title: initialData?.title?.trim() || defaultMenuSectionData.title,
+    description:
+      initialData?.description?.trim() || defaultMenuSectionData.description,
+    footerNote:
+      initialData?.footerNote?.trim() || defaultMenuSectionData.footerNote,
     categories:
       initialData?.categories && initialData.categories.length > 0
         ? initialData.categories
@@ -299,10 +254,19 @@ export default function MenuSectionClient({
   const sectionRef = useRef<HTMLElement | null>(null);
   const hasTrackedView = useRef(false);
 
+  const activeCategories =
+    data.categories && data.categories.length > 0
+      ? data.categories
+      : defaultMenuSectionData.categories;
+
+  const [activeCategoryKey, setActiveCategoryKey] = useState<string>(() =>
+    getCategoryKey(activeCategories[0])
+  );
+
+  // Track GA4 viewed_menu_section
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || hasTrackedView.current) return;
-
     if (typeof window === "undefined" || !("IntersectionObserver" in window))
       return;
 
@@ -320,130 +284,194 @@ export default function MenuSectionClient({
           }
         });
       },
-      { threshold: 0.5 }
+      { threshold: 0.35 }
     );
 
     observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
-  const activeCategories =
-    data.categories && data.categories.length > 0
-      ? data.categories
-      : defaultMenuSectionData.categories;
+  // Scroll-spy for category headings
+  useEffect(() => {
+    if (typeof window === "undefined" || !("IntersectionObserver" in window))
+      return;
 
-  const [activeTab, setActiveTab] = useState<string>(
-    activeCategories[0]?.key || activeCategories[0]?.label || "przystawki"
-  );
+    const targets = activeCategories
+      .map((cat) => document.getElementById(`menu-${getCategoryKey(cat)}`))
+      .filter((el): el is HTMLElement => el !== null);
 
-  const resolvedActiveTab = activeCategories.some(
-    (cat) => (cat.key || cat.label) === activeTab
-  )
-    ? activeTab
-    : activeCategories[0]?.key || activeCategories[0]?.label || "przystawki";
+    if (targets.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort(
+            (a, b) =>
+              a.boundingClientRect.top - b.boundingClientRect.top
+          );
+        if (visible.length > 0) {
+          const id = visible[0].target.id.replace(/^menu-/, "");
+          setActiveCategoryKey(id);
+        }
+      },
+      { rootMargin: "-110px 0px -55% 0px", threshold: 0 }
+    );
+
+    targets.forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, [activeCategories]);
 
   return (
     <section
       id="menu"
       ref={sectionRef}
-      className="relative bg-[#FFFDF6] py-28 md:py-40"
+      className="w-full bg-[var(--bg-surface)] py-20 lg:py-28 border-y border-[var(--border-hairline)]"
     >
-      <div className="mx-auto max-w-4xl px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center"
-        >
-          <span className="text-sm font-medium uppercase tracking-widest text-[#D9A261]">
-            {data.seasonTag}
-          </span>
-          <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-[#960C3F] md:text-5xl">
-            {data.title}
-          </h2>
-          {data.description && data.description.trim() && (
-            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#960C3F]/60">
-              {data.description}
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left sticky column */}
+          <aside className="lg:col-span-3 lg:sticky lg:top-24 self-start">
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              {data.seasonTag}
             </p>
-          )}
-          <Separator className="mx-auto mt-8 w-16 bg-[#D9A261]/40" />
-        </motion.div>
+            <h2 className="font-heading text-3xl md:text-[38px] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--text-ink)]">
+              {data.title}
+            </h2>
 
-        {/* Tabs — all categories remain in DOM for SEO indexing */}
-        {activeCategories && activeCategories.length > 0 && (
-          <div className="mt-16">
-            <div
-              role="tablist"
+            {data.description && (
+              <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                {data.description}
+              </p>
+            )}
+
+            {/* Desktop vertical anchor list with scroll-spy */}
+            <nav
               aria-label="Kategorie karty dań"
-              className="mx-auto flex flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible scrollbar-none [::-webkit-scrollbar]:hidden snap-x snap-mandatory justify-start md:justify-center gap-1.5 p-2 w-full max-w-2xl h-auto bg-[#A6A6A6]/10 rounded-2xl"
+              className="mt-7 hidden border-t border-[var(--border-hairline)] lg:block"
+            >
+              <ul>
+                {activeCategories.map((cat) => {
+                  const catKey = getCategoryKey(cat);
+                  const isActive = activeCategoryKey === catKey;
+                  return (
+                    <li
+                      key={catKey}
+                      className="border-b border-[var(--border-hairline)]"
+                    >
+                      <a
+                        href={`#menu-${catKey}`}
+                        onClick={() => setActiveCategoryKey(catKey)}
+                        className={`flex items-center justify-between py-3 text-sm transition-colors ${
+                          isActive
+                            ? "font-medium text-[var(--text-ink)]"
+                            : "text-[var(--text-muted)] hover:text-[var(--text-ink)]"
+                        }`}
+                      >
+                        <span>{cat.label}</span>
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]"
+                          />
+                        )}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/* Mobile horizontal category jump links */}
+            <nav
+              aria-label="Kategorie karty dań"
+              className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-y border-[var(--border-hairline)] py-3 lg:hidden"
             >
               {activeCategories.map((cat) => {
-                const catKey = cat.key || cat.label;
-                const isActive = resolvedActiveTab === catKey;
+                const catKey = getCategoryKey(cat);
                 return (
-                  <button
+                  <a
                     key={catKey}
-                    type="button"
-                    role="tab"
-                    id={`menu-tab-${catKey}`}
-                    aria-selected={isActive}
-                    aria-controls={`menu-panel-${catKey}`}
-                    data-state={isActive ? "active" : "inactive"}
-                    onClick={() => setActiveTab(catKey)}
-                    className={`shrink-0 snap-center text-xs sm:text-sm transition-all px-4 py-2.5 rounded-xl cursor-pointer ${
-                      isActive
-                        ? "bg-[#CA5254] text-[#FFFDF6] font-bold shadow-md"
-                        : "text-[#960C3F] hover:text-[#CA5254]"
-                    }`}
+                    href={`#menu-${catKey}`}
+                    className="text-sm font-medium text-[var(--text-ink)] underline underline-offset-4 decoration-[var(--border-strong)]"
                   >
                     {cat.label}
-                  </button>
+                  </a>
+                );
+              })}
+            </nav>
+
+            {/* Editorial notes */}
+            <div className="mt-7 space-y-2 border-t border-[var(--border-hairline)] pt-5 text-xs leading-relaxed text-[var(--text-muted)]">
+              <p>
+                Wybrane dania przygotowujemy również w wersji wegetariańskiej i
+                wegańskiej — zapytajcie obsługę o szczegóły i alergeny.
+              </p>
+              <p>
+                Do zamówień na wynos doliczana jest opłata za opakowanie.
+              </p>
+              {data.footerNote && <p>{data.footerNote}</p>}
+            </div>
+          </aside>
+
+          {/* Right printed-card two-column menu */}
+          <div className="lg:col-span-9">
+            <div className="grid grid-cols-1 gap-x-12 gap-y-12 md:grid-cols-2 items-start">
+              {activeCategories.map((cat) => {
+                const catKey = getCategoryKey(cat);
+                return (
+                  <div
+                    key={catKey}
+                    id={`menu-${catKey}`}
+                    className="scroll-mt-24"
+                  >
+                    <h3 className="font-heading text-2xl font-medium leading-[1.1] tracking-[-0.015em] text-[var(--text-ink)] border-b border-[#1F191A]/20 pb-2.5 mb-2">
+                      {cat.label}
+                    </h3>
+
+                    <div>
+                      {cat.items?.map((item, idx) => (
+                        <div
+                          key={`${item.name}-${idx}`}
+                          className="border-b border-[var(--border-hairline)] py-3.5"
+                        >
+                          <div className="flex items-baseline justify-between gap-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h4 className="text-[15px] font-semibold leading-snug text-[var(--text-ink)]">
+                                {item.name}
+                              </h4>
+                              {item.highlighted && (
+                                <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                                  <span
+                                    aria-hidden="true"
+                                    className="h-1 w-1 rounded-full bg-[var(--brand-accent)]"
+                                  />
+                                  KLASYK
+                                </span>
+                              )}
+                            </div>
+
+                            {item.price != null && (
+                              <span className="shrink-0 text-sm font-medium tabular-nums text-[var(--text-ink)] whitespace-nowrap">
+                                {item.price}&nbsp;zł
+                              </span>
+                            )}
+                          </div>
+
+                          {item.description && (
+                            <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-muted)]">
+                              {formatIngredients(item.description)}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 );
               })}
             </div>
-
-            {activeCategories.map((cat) => {
-              const catKey = cat.key || cat.label;
-              const isActive = resolvedActiveTab === catKey;
-              return (
-                <div
-                  key={catKey}
-                  id={`menu-panel-${catKey}`}
-                  role="tabpanel"
-                  aria-labelledby={`menu-tab-${catKey}`}
-                  className={isActive ? "mt-12 block" : "mt-12 hidden"}
-                >
-                  <h3 className="sr-only">{cat.label}</h3>
-                  <div className="divide-y divide-[#A6A6A6]/15">
-                    {cat.items?.map((item, i) => (
-                      <MenuItem
-                        key={item.name + i}
-                        item={{ ...item, id: String(i) }}
-                        index={i}
-                      />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
           </div>
-        )}
-
-        {/* Seasonal teaser */}
-        <motion.p
-          initial={false}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-20 text-center text-sm leading-relaxed text-[#A6A6A6]"
-        >
-          {data.footerNote}
-        </motion.p>
+        </div>
       </div>
     </section>
   );

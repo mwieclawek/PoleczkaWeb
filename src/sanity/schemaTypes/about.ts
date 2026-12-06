@@ -60,5 +60,16 @@ export const aboutType = defineType({
         },
       ],
     }),
+    defineField({
+      name: 'interiorImage',
+      title: 'Zdjęcie wnętrza / zespołu (opcjonalne)',
+      type: 'image',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'interiorCaption',
+      title: 'Podpis pod zdjęciem wnętrza (opcjonalny)',
+      type: 'string',
+    }),
   ],
 })

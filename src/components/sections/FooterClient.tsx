@@ -2,9 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Mail, Phone } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
+
+export interface SanityVerifiedReview {
+  authorName?: string;
+  rating?: number;
+  text?: string;
+  relativeTime?: string;
+}
 
 export interface SiteSettingsData {
   footerDescription?: string;
@@ -12,9 +16,21 @@ export interface SiteSettingsData {
   instagramUrl?: string;
   facebookUrl?: string;
   copyrightText?: string;
+  googleRating?: number;
+  googleReviewCount?: number;
+  verifiedReviews?: SanityVerifiedReview[];
 }
 
-export const defaultSiteSettings: Required<SiteSettingsData> = {
+export const defaultSiteSettings: Required<
+  Pick<
+    SiteSettingsData,
+    | "footerDescription"
+    | "contactEmail"
+    | "instagramUrl"
+    | "facebookUrl"
+    | "copyrightText"
+  >
+> = {
   footerDescription: "Bistro Poleczka kuchnia polska",
   contactEmail: "kontakt@bistropoleczka.pl",
   instagramUrl: "https://instagram.com/bistro.poleczka",
@@ -22,47 +38,11 @@ export const defaultSiteSettings: Required<SiteSettingsData> = {
   copyrightText: "Bistro Poleczka. Wszystkie prawa zastrzeżone.",
 };
 
-function InstagramIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
-
-function FacebookIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-    </svg>
-  );
-}
-
-const navLinks = [
-  { label: "O nas", href: "/#about" },
+const footerLinks = [
   { label: "Menu", href: "/#menu" },
-  { label: "Oferta wigilijna 2026", href: "/oferta-wigilijna" },
-  { label: "Garmażerka świąteczna 2026", href: "/garmazerka-swiateczna" },
+  { label: "O nas", href: "/#about" },
+  { label: "Oferta wigilijna", href: "/oferta-wigilijna" },
+  { label: "Garmażerka wigilijna", href: "/garmazerka-swiateczna" },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
 ];
@@ -72,141 +52,31 @@ export default function FooterClient({
 }: {
   initialData: SiteSettingsData | null;
 }) {
-  const data: Required<SiteSettingsData> = {
-    footerDescription:
-      initialData?.footerDescription || defaultSiteSettings.footerDescription,
-    contactEmail: initialData?.contactEmail || defaultSiteSettings.contactEmail,
-    instagramUrl:
-      initialData?.instagramUrl || defaultSiteSettings.instagramUrl,
-    facebookUrl: initialData?.facebookUrl || defaultSiteSettings.facebookUrl,
-    copyrightText:
-      initialData?.copyrightText || defaultSiteSettings.copyrightText,
-  };
-
-  const socialLinks = [
-    {
-      icon: InstagramIcon,
-      label: "Instagram",
-      href: data.instagramUrl,
-    },
-    {
-      icon: FacebookIcon,
-      label: "Facebook",
-      href: data.facebookUrl,
-    },
-  ];
+  const copyrightText =
+    initialData?.copyrightText?.trim() || defaultSiteSettings.copyrightText;
 
   return (
-    <footer className="bg-[#960C3F] text-[#FFFDF6]">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-20">
-        <div className="grid gap-12 md:grid-cols-3">
-          {/* Brand */}
-          <motion.div
-            initial={false}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <Link href="/" className="inline-block">
-              <img
-                src="/logo.png"
-                alt="Bistro Poleczka — Kuchnia Polska Wrocław"
-                width={160}
-                height={96}
-                className="h-14 w-auto md:h-16 brightness-0 invert transition-opacity hover:opacity-80"
-              />
-            </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#FFFDF6]/70">
-              {data.footerDescription}
-            </p>
-          </motion.div>
+    <footer className="bg-[var(--bg-canvas)] border-t border-[var(--border-hairline)] py-6">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-5 md:flex-row md:items-center md:px-8 text-xs text-[var(--text-muted)]">
+        <p className="tabular-nums">
+          &copy; {new Date().getFullYear()} {copyrightText} · ul. Stefana
+          Jaracza 77B, 50-305 Wrocław
+        </p>
 
-          {/* Navigation */}
-          <motion.div
-            initial={false}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <h3 className="mb-6 text-sm font-semibold uppercase tracking-widest text-[#D9A261]">
-              Nawigacja
-            </h3>
-            <ul className="space-y-3">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-[#FFFDF6]/70 transition-colors hover:text-[#CA5254]"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          {/* Social & Address */}
-          <motion.div
-            initial={false}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <h3 className="mb-6 text-sm font-semibold uppercase tracking-widest text-[#D9A261]">
-              Znajdź nas
-            </h3>
-            <p className="text-sm text-[#FFFDF6]/70 leading-relaxed">
-              ul. Stefana Jaracza 77B
-              <br />
-              50-305 Wrocław (Śródmieście / Ołbin)
-            </p>
-            <p className="mt-1.5 text-xs text-[#FFFDF6]/55 leading-relaxed">
-              Okolice Mostów Warszawskich, Parku Tołpy i wałów nad Odrą (pogranicze Nadodrza i Zacisza)
-            </p>
-            <div className="mt-3 flex flex-col items-start gap-2">
-              <a
-                href="tel:+48718808708"
-                className="inline-flex items-center gap-2 text-sm text-[#FFFDF6]/80 hover:text-[#CA5254] transition-colors"
-              >
-                <Phone className="h-4 w-4 text-[#D9A261]" />
-                <span>+48 71 880 87 08</span>
-              </a>
-              <a
-                href={`mailto:${data.contactEmail}`}
-                className="inline-flex items-center gap-2 text-sm text-[#FFFDF6]/80 hover:text-[#CA5254] transition-colors"
-              >
-                <Mail className="h-4 w-4 text-[#D9A261]" />
-                <span>{data.contactEmail}</span>
-              </a>
-            </div>
-
-            <Separator className="my-6 bg-[#FFFDF6]/10" />
-
-            <div className="flex gap-4">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
+        <nav aria-label="Nawigacja w stopce">
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {footerLinks.map((link) => (
+              <li key={link.href}>
+                <Link
                   href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#FFFDF6]/20 text-[#FFFDF6]/70 transition-all hover:border-[#CA5254] hover:text-[#CA5254] hover:bg-[#CA5254]/10"
-                  aria-label={link.label}
+                  className="transition-colors hover:text-[var(--text-ink)]"
                 >
-                  <link.icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Bottom bar */}
-        <Separator className="my-10 bg-[#FFFDF6]/10" />
-        <div className="flex flex-col items-center justify-between gap-4 text-xs text-[#FFFDF6]/40 md:flex-row">
-          <span>
-            © {new Date().getFullYear()} {data.copyrightText}
-          </span>
-          <span>Zbudowane z pasją we Wrocławiu</span>
-        </div>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </footer>
   );

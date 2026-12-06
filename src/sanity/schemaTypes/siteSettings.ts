@@ -36,5 +36,31 @@ export const siteSettingsType = defineType({
       type: 'string',
       initialValue: 'Bistro Poleczka. Wszystkie prawa zastrzeżone.',
     }),
+    defineField({
+      name: 'googleRating',
+      title: 'Ocena Google (opcjonalny fallback, np. 4.9)',
+      type: 'number',
+    }),
+    defineField({
+      name: 'googleReviewCount',
+      title: 'Liczba opinii w Google (opcjonalny fallback)',
+      type: 'number',
+    }),
+    defineField({
+      name: 'verifiedReviews',
+      title: 'Zweryfikowane opinie gości (opcjonalny fallback gdy Google Places API nie jest podpięte)',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            defineField({ name: 'authorName', title: 'Autor (imię z wizytówki)', type: 'string' }),
+            defineField({ name: 'rating', title: 'Ocena (1-5)', type: 'number' }),
+            defineField({ name: 'text', title: 'Oryginalna treść opinii', type: 'text', rows: 3 }),
+            defineField({ name: 'relativeTime', title: 'Kiedy dodano (opcjonalnie)', type: 'string' }),
+          ],
+        },
+      ],
+    }),
   ],
 })

@@ -1,22 +1,37 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import React, { useSyncExternalStore } from "react";
+
+function subscribeConsent(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("cookie_consent_updated", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("cookie_consent_updated", callback);
+  };
+}
+
+function getBannerSnapshot(): boolean {
+  try {
+    return !localStorage.getItem("cookie_consent");
+  } catch {
+    return false;
+  }
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
 
 export function CookieBanner() {
-  const [showBanner, setShowBanner] = useState(false);
-
-  useEffect(() => {
-    // Read localStorage on client side to avoid hydration mismatches
-    const consent = localStorage.getItem("cookie_consent");
-    if (!consent) {
-      setShowBanner(true);
-    }
-  }, []);
+  const showBanner = useSyncExternalStore(
+    subscribeConsent,
+    getBannerSnapshot,
+    getServerSnapshot
+  );
 
   const handleConsent = (status: "granted" | "denied") => {
     localStorage.setItem("cookie_consent", status);
-    setShowBanner(false);
 
     // Update Google Consent Mode v2
     if (typeof window !== "undefined" && window.gtag) {
@@ -28,7 +43,7 @@ export function CookieBanner() {
       });
     }
 
-    // Notify other components (e.g., MicrosoftClarity) of consent state change
+    // Notify CookieBanner & MicrosoftClarity of consent state change
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("cookie_consent_updated"));
     }
@@ -37,32 +52,35 @@ export function CookieBanner() {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#FFFDF6] border-t border-[#960C3F]/20 shadow-2xl p-4 sm:p-6 transition-all duration-300">
-      <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-sm text-[#960C3F]/80 text-center sm:text-left font-sans">
-          <p className="font-semibold text-[#960C3F] mb-1">
-            dbamy o Twoją prywatność 🍪
+    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] py-4 px-5 md:px-8">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="text-left font-sans">
+          <p className="text-sm font-semibold text-[var(--text-ink)]">
+            Dbamy o Twoją prywatność
           </p>
-          <p className="text-xs sm:text-sm text-[#960C3F]/70">
-            Używamy plików cookies oraz narzędzi analitycznych do zbierania statystyk i ulepszania naszej strony. Możesz zaakceptować lub odrzucić opcjonalne pliki cookies.
+          <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-muted)]">
+            Używamy plików cookies oraz narzędzi analitycznych do zbierania
+            statystyk i ulepszania naszej strony. Możesz zaakceptować lub
+            odrzucić opcjonalne pliki cookies.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <Button
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
             onClick={() => handleConsent("denied")}
-            variant="outline"
-            className="border-[#960C3F]/30 text-[#960C3F] hover:bg-[#960C3F]/10 px-5"
+            className="rounded-[4px] border border-[var(--border-strong)] px-4 py-2 text-xs font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--text-ink)] cursor-pointer"
           >
             Odrzuć
-          </Button>
+          </button>
 
-          <Button
+          <button
+            type="button"
             onClick={() => handleConsent("granted")}
-            className="bg-[#960C3F] text-[#FFFDF6] hover:bg-[#CA5254] px-5"
+            className="rounded-[4px] bg-[var(--brand-primary)] px-4 py-2 text-xs font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] cursor-pointer"
           >
             Akceptuj
-          </Button>
+          </button>
         </div>
       </div>
     </div>

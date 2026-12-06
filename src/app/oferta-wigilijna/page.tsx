@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function OfertaWigilijnaPage() {
   return (
-    <div className="min-h-screen bg-[#FFFDF6] flex flex-col">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] flex flex-col">
       <Navbar />
       <main className="flex-1">
         <OfertaWigilijnaClient />

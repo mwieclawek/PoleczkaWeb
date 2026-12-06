@@ -1,25 +1,64 @@
 import Navbar from "@/components/sections/Navbar";
-import Hero from "@/components/sections/Hero";
-import About from "@/components/sections/About";
-import MenuSection from "@/components/sections/MenuSection";
-import OrderOnlineSection from "@/components/sections/OrderOnlineSection";
-import Contact from "@/components/sections/Contact";
-import Footer from "@/components/sections/Footer";
+import HeroClient from "@/components/sections/HeroClient";
+import FeaturedDishes from "@/components/sections/FeaturedDishes";
+import MenuSectionClient from "@/components/sections/MenuSectionClient";
+import AboutClient from "@/components/sections/AboutClient";
+import ReviewsSection from "@/components/sections/ReviewsSection";
+import SeasonalOffersSection from "@/components/sections/SeasonalOffersSection";
+import ReservationCtaSection from "@/components/sections/ReservationCtaSection";
+import ContactClient from "@/components/sections/ContactClient";
+import FooterClient from "@/components/sections/FooterClient";
+import { OpeningHoursSync } from "@/components/ReservationModalContext";
+import {
+  getAboutData,
+  getContactData,
+  getHeroData,
+  getMenuData,
+  getSiteSettingsData,
+} from "@/lib/sanity-data";
+import { getGoogleReviews } from "@/lib/google-reviews";
 
 export const revalidate = 60;
 
-export default function Home() {
+export default async function Home() {
+  const [heroData, menuData, aboutData, contactData, siteSettingsData] =
+    await Promise.all([
+      getHeroData(),
+      getMenuData(),
+      getAboutData(),
+      getContactData(),
+      getSiteSettingsData(),
+    ]);
+
+  const googleReviews = await getGoogleReviews({
+    fallbackMapsUrl: contactData?.googleMapsUrl,
+    sanityFallback: siteSettingsData,
+  });
+
   return (
-    <div className="min-h-screen bg-[#FFFDF6] flex flex-col">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] flex flex-col">
+      <OpeningHoursSync openingHours={contactData?.openingHours} />
       <Navbar />
       <main className="flex-1">
-        <Hero />
-        <About />
-        <MenuSection />
-        <OrderOnlineSection />
-        <Contact />
+        <HeroClient
+          initialData={heroData}
+          openingHours={contactData?.openingHours}
+          googleMapsUrl={contactData?.googleMapsUrl}
+          menuData={menuData}
+          googleReviews={googleReviews}
+        />
+        <FeaturedDishes menuData={menuData} />
+        <MenuSectionClient initialData={menuData} />
+        <AboutClient initialData={aboutData} />
+        <ReviewsSection data={googleReviews} />
+        <SeasonalOffersSection />
+        <ReservationCtaSection contactData={contactData} />
+        <ContactClient
+          initialData={contactData}
+          socialLinks={siteSettingsData}
+        />
       </main>
-      <Footer />
+      <FooterClient initialData={siteSettingsData} />
     </div>
   );
 }

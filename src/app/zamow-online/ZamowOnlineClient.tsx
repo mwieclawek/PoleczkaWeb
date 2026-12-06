@@ -20,7 +20,6 @@ export default function ZamowOnlineClient() {
     document.body.appendChild(script);
 
     return () => {
-      // Clean up on unmount
       if (document.body.contains(script)) {
         document.body.removeChild(script);
       }
@@ -28,54 +27,55 @@ export default function ZamowOnlineClient() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FFFDF6] flex flex-col">
-      {/* Top accent bar */}
-      <div className="h-1.5 bg-[#960C3F] shadow-sm shrink-0" />
-
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-ink)] flex flex-col">
       {/* Header */}
-      <header className="border-b border-[#960C3F]/10 bg-[#FFFDF6]/95 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      <header className="sticky top-0 z-50 h-[72px] border-b border-[var(--border-hairline)] bg-[#FFFCF5]/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 md:px-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[#960C3F] hover:text-[#CA5254] transition-colors font-semibold"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-ink)]"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
             Powrót do strony
           </Link>
 
-          <Link href="/" className="group flex items-center">
+          <Link href="/" className="flex items-center gap-2.5">
             <img
-              src="/logo.png"
-              alt="Bistro Poleczka — Kuchnia Polska Wrocław"
-              width={160}
-              height={96}
-              className="h-12 w-auto md:h-16 transition-transform duration-300 group-hover:scale-105"
+              src="/icon.png"
+              alt="Bistro Poleczka"
+              width={34}
+              height={34}
+              className="h-8 w-8 object-contain"
             />
+            <span className="font-brand text-[15px] font-normal uppercase tracking-[0.13em] text-[var(--text-ink)]">
+              Bistro Poleczka
+            </span>
           </Link>
         </div>
       </header>
 
       <main className="flex-1 flex flex-col">
         {/* Page title */}
-        <div className="text-center py-8 md:py-12 bg-gradient-to-b from-[#960C3F]/[0.03] to-transparent">
-          <span className="inline-block text-xs font-bold tracking-widest text-[#D9A261] uppercase mb-3">
-            Dostawa &amp; Odbiór osobisty
-          </span>
-          <h1 className="text-3xl md:text-5xl font-heading font-bold text-[#960C3F] mb-3">
+        <div className="mx-auto w-full max-w-[1200px] px-5 pt-12 pb-8 md:px-8">
+          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+            Zamówienia na wynos · Odbiór osobisty
+          </p>
+          <h1 className="font-heading text-4xl md:text-5xl font-medium leading-[1.06] tracking-[-0.02em] text-[var(--text-ink)]">
             Zamów online
             <span className="sr-only">
               {" "}
               — Bistro Poleczka Wrocław (Ołbin / Śródmieście, ul. Jaracza 77B)
             </span>
           </h1>
-          <p className="text-[#960C3F]/60 max-w-lg mx-auto text-sm md:text-base px-4">
-            Wybierz dania z naszego menu i zamów z dostawą lub odbiorem osobistym
+          <p className="mt-3 max-w-lg text-sm md:text-base text-[var(--text-muted)]">
+            Wybierz dania z naszego menu, zamów online i odbierz osobiście w
+            bistro.
           </p>
         </div>
 
         {/* GoOrder embedded widget */}
-        <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <div className="rounded-2xl border border-[#960C3F]/10 bg-white shadow-lg shadow-[#960C3F]/5 overflow-hidden min-h-[600px]">
+        <div className="flex-1 w-full max-w-[1200px] mx-auto px-5 md:px-8 pb-14">
+          <div className="min-h-[600px] overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-white">
             <div
               className="goorder w-full"
               data-src="https://BistroPoleczka.goorder.pl/widget?grid=1"
@@ -85,10 +85,11 @@ export default function ZamowOnlineClient() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#960C3F]/10 py-6 text-center">
-        <p className="text-xs text-[#960C3F]/40 tracking-wide">
-          Szybka dostawa · Bezpieczna płatność online · Odbiór w bistro (ul. Stefana Jaracza 77B, Wrocław)
-        </p>
+      <footer className="border-t border-[var(--border-hairline)] py-6">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8 text-xs text-[var(--text-muted)]">
+          Wygodne zamówienie online · Bezpieczna płatność · Odbiór osobisty w
+          bistro (ul. Stefana Jaracza 77B, Wrocław)
+        </div>
       </footer>
     </div>
   );

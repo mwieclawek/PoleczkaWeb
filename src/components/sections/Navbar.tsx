@@ -1,10 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -13,63 +11,59 @@ import {
 } from "@/components/ui/sheet";
 import { useReservationModal } from "@/components/ReservationModalContext";
 
-const navLinks = [
-  { label: "O nas", href: "/#about" },
+const desktopLinks = [
   { label: "Menu", href: "/#menu" },
-  { label: "Oferta wigilijna", href: "/oferta-wigilijna", isFestive: true },
-  { label: "Garmażerka świąteczna", href: "/garmazerka-swiateczna", isFestive: true },
+  { label: "O nas", href: "/#about" },
+  { label: "Wigilia", href: "/oferta-wigilijna" },
+  { label: "Garmażerka wigilijna", href: "/garmazerka-swiateczna" },
+  { label: "Zamów online", href: "/zamow-online" },
+  { label: "Kontakt", href: "/#contact" },
+];
+
+const mobileLinks = [
+  { label: "Menu", href: "/#menu" },
+  { label: "O nas", href: "/#about" },
+  { label: "Oferta wigilijna 2026", href: "/oferta-wigilijna" },
+  { label: "Garmażerka wigilijna 2026", href: "/garmazerka-swiateczna" },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { openModal } = useReservationModal();
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
-    <motion.header
-      initial={false}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#FFFDF6]/95 backdrop-blur-md shadow-md shadow-[#960C3F]/5 border-b border-[#960C3F]/20 py-2"
-          : "bg-transparent py-3"
-      }`}
-    >
-      {/* Top accent bar */}
-      <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#960C3F] shadow-sm" />
-
+    <header className="sticky top-0 z-50 h-[72px] w-full bg-[#FFFCF5]/95 backdrop-blur-sm border-b border-[var(--border-hairline)]">
       <nav
         aria-label="Nawigacja główna"
-        className="mx-auto flex max-w-7xl items-center justify-between px-6 pt-1 lg:px-8"
+        className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-5 md:px-8"
       >
-        {/* Logo */}
-        <Link href="/" className="group flex items-center">
+        {/* Left: Emblem + Editorial Wordmark */}
+        <Link
+          href="/"
+          className="group flex items-center gap-2 sm:gap-2.5 shrink-0 focus-visible:outline-none"
+        >
           <img
-            src="/logo.png"
-            alt="Bistro Poleczka — Kuchnia Polska Wrocław, ul. Jaracza 77B"
-            width={160}
-            height={96}
-            className="h-16 w-auto md:h-20 transition-transform duration-300 group-hover:scale-105"
+            src="/icon.png"
+            alt="Bistro Poleczka"
+            width={34}
+            height={34}
+            className="h-7 w-7 sm:h-8 sm:w-8 object-contain"
           />
+          <span className="font-brand text-[14px] sm:text-[16px] font-normal uppercase tracking-[0.11em] sm:tracking-[0.14em] text-[var(--text-ink)] whitespace-nowrap">
+            Bistro Poleczka
+          </span>
         </Link>
 
-        {/* Desktop nav */}
-        <div className="hidden items-center gap-5 xl:gap-8 lg:flex">
-          <ul className="flex items-center gap-5 xl:gap-8">
-            {navLinks.map((link) => (
+        {/* Right: Desktop Navigation */}
+        <div className="hidden lg:flex items-center gap-4 xl:gap-5">
+          <ul className="flex items-center gap-4 xl:gap-5">
+            {desktopLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="relative whitespace-nowrap text-sm xl:text-base font-semibold tracking-wide transition-colors after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:transition-all hover:after:w-full text-[#960C3F] hover:text-[#CA5254] after:bg-[#960C3F]"
+                  className="whitespace-nowrap text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-ink)]"
                 >
                   {link.label}
                 </Link>
@@ -77,59 +71,92 @@ export default function Navbar() {
             ))}
           </ul>
 
-          {/* Reservation button */}
+          <span
+            aria-hidden="true"
+            className="hidden xl:block h-4 w-px bg-[var(--border-hairline)]"
+          />
+
+          <a
+            href="tel:+48718808708"
+            className="whitespace-nowrap text-sm tabular-nums text-[var(--text-muted)] transition-colors hover:text-[var(--text-ink)]"
+          >
+            71 880 87 08
+          </a>
+
           <button
+            type="button"
             onClick={openModal}
-            className="inline-flex h-10 shrink-0 whitespace-nowrap items-center justify-center rounded-full px-6 xl:px-7 text-sm font-semibold transition-all bg-[#960C3F] text-[#FFFDF6] shadow-md shadow-[#960C3F]/20 hover:bg-[#CA5254] hover:shadow-lg"
+            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] bg-[var(--brand-primary)] px-4 py-2 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] cursor-pointer"
           >
             Zarezerwuj stolik
           </button>
         </div>
 
-        {/* Mobile nav */}
-        <div className="lg:hidden">
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-1.5 lg:hidden shrink-0">
+          <button
+            type="button"
+            onClick={openModal}
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-[4px] bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] cursor-pointer"
+          >
+            Rezerwacja
+          </button>
+
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               render={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-[#960C3F] hover:bg-[#960C3F]/10 hover:text-[#CA5254]"
+                <button
+                  type="button"
+                  aria-label="Otwórz menu"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border-hairline)] text-[var(--text-ink)] transition-colors hover:bg-[var(--bg-surface)] cursor-pointer"
                 />
               }
             >
-              <Menu className="h-6 w-6" />
+              <Menu className="h-5 w-5" strokeWidth={1.5} />
               <span className="sr-only">Otwórz menu</span>
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-[300px] border-l-[#960C3F]/20 bg-[#FFFDF6]"
+              className="w-[300px] border-l border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 shadow-none flex flex-col"
             >
-              <SheetTitle className="text-[#960C3F] font-heading font-bold text-2xl text-center">
-                Nawigacja
+              <SheetTitle className="font-brand text-lg font-normal tracking-[0.12em] uppercase text-[var(--text-ink)] border-b border-[var(--border-hairline)] pb-4 pr-8">
+                Bistro Poleczka
               </SheetTitle>
-              <div className="mt-8 flex flex-col items-center text-center gap-6">
-                <ul className="flex flex-col items-center text-center gap-6 w-full">
-                  {navLinks.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        onClick={() => setOpen(false)}
-                        className="text-lg font-semibold text-[#960C3F] transition-colors hover:text-[#CA5254] text-center"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
 
-                {/* Mobile reservation button */}
+              <ul className="mt-2 flex flex-col divide-y divide-[var(--border-hairline)]">
+                {mobileLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setOpen(false)}
+                      className="block py-3.5 text-base text-[var(--text-ink)] transition-colors hover:text-[var(--brand-primary)]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-6 border-t border-[var(--border-hairline)] space-y-4">
+                <div>
+                  <span className="block text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    Telefon do lokalu
+                  </span>
+                  <a
+                    href="tel:+48718808708"
+                    className="mt-1 inline-block text-base font-medium tabular-nums text-[var(--text-ink)] underline underline-offset-4 decoration-[var(--border-strong)]"
+                  >
+                    +48 71 880 87 08
+                  </a>
+                </div>
+
                 <button
+                  type="button"
                   onClick={() => {
                     setOpen(false);
                     openModal();
                   }}
-                  className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#960C3F] px-6 py-3 text-base font-semibold text-[#FFFDF6] shadow-md shadow-[#960C3F]/20 transition-all hover:bg-[#CA5254]"
+                  className="inline-flex w-full items-center justify-center rounded-[4px] bg-[var(--brand-primary)] px-4 py-3 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] cursor-pointer"
                 >
                   Zarezerwuj stolik
                 </button>
@@ -138,6 +165,6 @@ export default function Navbar() {
           </Sheet>
         </div>
       </nav>
-    </motion.header>
+    </header>
   );
 }

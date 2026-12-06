@@ -74,6 +74,12 @@ export const menuType = defineType({
                       type: 'boolean',
                       initialValue: false,
                     }),
+                    defineField({
+                      name: 'image',
+                      title: 'Zdjęcie dania (opcjonalne)',
+                      type: 'image',
+                      options: { hotspot: true },
+                    }),
                   ],
                 },
               ],

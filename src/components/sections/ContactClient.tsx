@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { MapPin, Phone, Mail } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
+import {
+  DEFAULT_OPENING_HOURS,
+  expandOpeningHoursToWeek,
+  type OpeningHourSlot,
+} from "@/lib/opening-hours";
+import { useOpeningStatus } from "@/hooks/useOpeningStatus";
 
-export interface OpeningHourSlot {
-  days: string;
-  hours: string;
-}
+export type { OpeningHourSlot };
 
 export interface ContactData {
   tagline?: string;
@@ -34,198 +34,182 @@ export const defaultContactData: Required<ContactData> = {
   phone: "+48 71 880 87 08",
   phoneClean: "+48718808708",
   email: "kontakt@bistropoleczka.pl",
-  openingHours: [
-    { days: "Poniedziałek", hours: "Nieczynne" },
-    { days: "Wtorek – Piątek", hours: "12:00 – 21:30" },
-    { days: "Sobota – Niedziela", hours: "12:00 – 21:30" },
-  ],
+  openingHours: DEFAULT_OPENING_HOURS,
   footerNote:
     "W święta oraz dni szczególne godziny mogą ulec zmianie. Sprawdź nasze social media lub zadzwoń, by potwierdzić.",
 };
 
 export default function ContactClient({
   initialData,
+  socialLinks,
 }: {
   initialData: ContactData | null;
+  socialLinks?: {
+    instagramUrl?: string;
+    facebookUrl?: string;
+  } | null;
 }) {
   const data: Required<ContactData> = {
-    tagline: initialData?.tagline || defaultContactData.tagline,
-    title: initialData?.title || defaultContactData.title,
-    subtitle: initialData?.subtitle || defaultContactData.subtitle,
-    addressLabel: initialData?.addressLabel || defaultContactData.addressLabel,
+    tagline: initialData?.tagline?.trim() || defaultContactData.tagline,
+    title: initialData?.title?.trim() || defaultContactData.title,
+    subtitle: initialData?.subtitle?.trim() || defaultContactData.subtitle,
+    addressLabel:
+      initialData?.addressLabel?.trim() || defaultContactData.addressLabel,
     googleMapsUrl:
-      initialData?.googleMapsUrl || defaultContactData.googleMapsUrl,
-    phone: initialData?.phone || defaultContactData.phone,
-    phoneClean: initialData?.phoneClean || defaultContactData.phoneClean,
-    email: initialData?.email || defaultContactData.email,
+      initialData?.googleMapsUrl?.trim() || defaultContactData.googleMapsUrl,
+    phone: initialData?.phone?.trim() || defaultContactData.phone,
+    phoneClean:
+      initialData?.phoneClean?.trim() || defaultContactData.phoneClean,
+    email: initialData?.email?.trim() || defaultContactData.email,
     openingHours:
       initialData?.openingHours && initialData.openingHours.length > 0
         ? initialData.openingHours
         : defaultContactData.openingHours,
-    footerNote: initialData?.footerNote || defaultContactData.footerNote,
+    footerNote:
+      initialData?.footerNote?.trim() || defaultContactData.footerNote,
   };
 
-  const contactDetails = [
-    {
-      icon: MapPin,
-      label: "Adres",
-      value: data.addressLabel,
-      href: data.googleMapsUrl,
-    },
-    {
-      icon: Phone,
-      label: "Telefon",
-      value: data.phone,
-      href: `tel:${data.phoneClean}`,
-    },
-    {
-      icon: Mail,
-      label: "E-mail",
-      value: data.email,
-      href: `mailto:${data.email}`,
-    },
-  ];
+  const displayTitle =
+    data.title === "Odwiedź nas" ? "Jak do nas trafić" : data.title;
+  const weekSchedule = expandOpeningHoursToWeek(data.openingHours);
+  const liveStatus = useOpeningStatus(data.openingHours);
+  const todayIndex = liveStatus ? liveStatus.todayDayIndex : null;
+
+  const instagramUrl =
+    socialLinks?.instagramUrl?.trim() ||
+    "https://instagram.com/bistro.poleczka";
+  const facebookUrl =
+    socialLinks?.facebookUrl?.trim() ||
+    "https://www.facebook.com/profile.php?id=61591397017136";
 
   return (
     <section
       id="contact"
-      className="relative overflow-hidden bg-[#FFFDF6] py-24 md:py-32"
+      className="bg-[var(--bg-canvas)] py-20 lg:py-24 border-t border-[var(--border-hairline)]"
     >
-      {/* Decorative elements */}
-      <div className="pointer-events-none absolute left-0 top-0 h-64 w-64 opacity-[0.03]">
-        <svg width="256" height="256" fill="none">
-          {Array.from({ length: 64 }).map((_, i) => (
-            <circle
-              key={i}
-              cx={(i % 8) * 32 + 16}
-              cy={Math.floor(i / 8) * 32 + 16}
-              r="2"
-              fill="#960C3F"
-            />
-          ))}
-        </svg>
-      </div>
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+        <h2 className="mb-12 font-heading text-3xl md:text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[var(--text-ink)]">
+          {displayTitle}
+        </h2>
 
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-2xl text-center"
-        >
-          <span className="text-sm font-medium uppercase tracking-widest text-[#D9A261]">
-            {data.tagline}
-          </span>
-          <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-[#CA5254] md:text-5xl">
-            {data.title}
-          </h2>
-          <p className="mt-4 text-[#A6A6A6] leading-relaxed">{data.subtitle}</p>
-          <Separator className="mx-auto mt-6 w-16 bg-[#D9A261]/40" />
-        </motion.div>
-
-        {/* Content grid */}
-        <div className="mt-16 grid gap-12 md:grid-cols-2">
-          {/* Contact details */}
-          <motion.div
-            initial={false}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <h3 className="mb-8 text-sm font-semibold uppercase tracking-widest text-[#D9A261]">
-              Dane kontaktowe
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3 lg:gap-12">
+          {/* Column 1: Adres */}
+          <div>
+            <h3 className="mb-4 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              Adres
             </h3>
-            <ul className="space-y-6">
-              {contactDetails.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-start gap-4 transition-colors"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#960C3F]/5 transition-colors group-hover:bg-[#960C3F]/10">
-                      <item.icon className="h-4 w-4 text-[#960C3F]" />
-                    </div>
-                    <div>
-                      <span className="text-xs font-medium uppercase tracking-wider text-[#A6A6A6]">
-                        {item.label}
-                      </span>
-                      <p className="mt-0.5 whitespace-pre-line font-medium text-[#960C3F]/80 transition-colors group-hover:text-[#CA5254]">
-                        {item.value}
-                      </p>
-                    </div>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 text-xs leading-relaxed text-[#A6A6A6]">
-              Lokalizacja: Wrocław – Ołbin / Śródmieście (pogranicze Nadodrza i Zacisza), w sąsiedztwie Mostów Warszawskich, Parku Stanisława Tołpy oraz wałów nad Odrą.
+            <p className="whitespace-pre-line text-base font-medium leading-relaxed text-[var(--text-ink)]">
+              {data.addressLabel}
             </p>
-          </motion.div>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+              Ołbin / Śródmieście, okolice Mostów Warszawskich i Parku
+              Stanisława Tołpy.
+            </p>
 
-          {/* Opening hours */}
-          <motion.div
-            initial={false}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <h3 className="mb-8 text-sm font-semibold uppercase tracking-widest text-[#D9A261]">
+            <a
+              href={data.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] px-4 py-2 text-sm font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--text-ink)]"
+            >
+              Wyznacz trasę &#8599;
+            </a>
+          </div>
+
+          {/* Column 2: Godziny otwarcia */}
+          <div>
+            <h3 className="mb-4 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
               Godziny otwarcia
             </h3>
-            <div className="rounded-2xl border border-[#A6A6A6]/20 bg-white/60 p-6 backdrop-blur-sm">
-              <div className="space-y-4">
-                {data.openingHours.map((slot) => (
+            <dl className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+              {weekSchedule.map((day) => {
+                const isToday = todayIndex === day.dayIndex;
+                return (
                   <div
-                    key={slot.days}
-                    className="flex items-center justify-between"
+                    key={day.dayIndex}
+                    className="flex items-baseline justify-between gap-4 py-2.5 text-sm"
                   >
-                    <span className="text-sm font-medium text-[#A6A6A6]">
-                      {slot.days}
-                    </span>
-                    <span
-                      className={`text-sm font-bold ${
-                        slot.hours === "Nieczynne"
-                          ? "text-[#A6A6A6]"
-                          : "text-[#960C3F]"
+                    <dt
+                      className={
+                        isToday
+                          ? "font-semibold text-[var(--text-ink)]"
+                          : "text-[var(--text-muted)]"
+                      }
+                    >
+                      {day.name}
+                      {isToday && (
+                        <span className="ml-1.5 text-xs font-medium text-[var(--brand-primary)]">
+                          (dziś)
+                        </span>
+                      )}
+                    </dt>
+                    <dd
+                      className={`tabular-nums text-right ${
+                        day.closed
+                          ? "text-[var(--text-muted)]"
+                          : isToday
+                          ? "font-semibold text-[var(--text-ink)]"
+                          : "text-[var(--text-ink)]"
                       }`}
                     >
-                      {slot.hours}
-                    </span>
+                      {day.hoursLabel}
+                    </dd>
                   </div>
-                ))}
-              </div>
-              <Separator className="my-6 bg-[#A6A6A6]/20" />
-              <p className="text-xs leading-relaxed text-[#A6A6A6]">
+                );
+              })}
+            </dl>
+            {data.footerNote && (
+              <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
                 {data.footerNote}
               </p>
-            </div>
-          </motion.div>
-        </div>
+            )}
+          </div>
 
-        {/* Interactive Google Map on the bottom */}
-        <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-16 overflow-hidden rounded-3xl border border-[#960C3F]/15 shadow-2xl bg-[#FFFDF6]"
-        >
-          <iframe
-            title="Mapa dojazdu do Bistro Poleczka — ul. Stefana Jaracza 77B, Wrocław (Ołbin / Śródmieście)"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d749.7661774770557!2d17.05717557505761!3d51.12819280088703!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470fe993eb819151%3A0xf33797cb88f8c434!2sBistro%20Poleczka!5e1!3m2!1spl!2spl!4v1783777536513!5m2!1spl!2spl"
-            width="100%"
-            height="450"
-            style={{ border: 0 }}
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="w-full h-[400px] sm:h-[480px]"
-          />
-        </motion.div>
+          {/* Column 3: Kontakt */}
+          <div>
+            <h3 className="mb-4 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              Kontakt
+            </h3>
+            <div className="space-y-3 text-base">
+              <div>
+                <a
+                  href={`tel:${data.phoneClean}`}
+                  className="font-medium tabular-nums text-[var(--text-ink)] underline underline-offset-4 decoration-[var(--border-strong)] transition-colors hover:text-[var(--brand-primary)]"
+                >
+                  {data.phone}
+                </a>
+              </div>
+              <div>
+                <a
+                  href={`mailto:${data.email}`}
+                  className="font-medium text-[var(--text-ink)] underline underline-offset-4 decoration-[var(--border-strong)] transition-colors hover:text-[var(--brand-primary)]"
+                >
+                  {data.email}
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-[var(--border-hairline)] pt-4 flex items-center gap-3 text-sm text-[var(--text-muted)]">
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 decoration-[var(--border-strong)] transition-colors hover:text-[var(--text-ink)]"
+              >
+                Instagram
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4 decoration-[var(--border-strong)] transition-colors hover:text-[var(--text-ink)]"
+              >
+                Facebook
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

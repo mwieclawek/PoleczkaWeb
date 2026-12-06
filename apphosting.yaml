@@ -80,3 +80,17 @@ env:
     availability:
       - BUILD
       - RUNTIME
+
+  # Google Places API (New) — prawdziwe opinie z wizytówki Google (tylko serwer)
+  - variable: GOOGLE_PLACES_API_KEY
+    secret: GOOGLE_PLACES_API_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # Place ID wizytówki Bistro Poleczka w Google Maps
+  - variable: GOOGLE_PLACE_ID
+    value: "ChIJUZGB65PpD0cRNMT4iMuXN_M"
+    availability:
+      - BUILD
+      - RUNTIME

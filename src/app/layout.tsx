@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Open_Sans, Poiret_One } from "next/font/google";
+import { Inter, Newsreader, Poiret_One } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -9,16 +9,25 @@ import { ChristmasCateringBanner } from "@/components/ChristmasCateringBanner";
 import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { CookieBanner } from "@/components/CookieBanner";
 
-const openSans = Open_Sans({
+const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  variable: "--font-heading",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 const poiretOne = Poiret_One({
-  variable: "--font-heading",
-  weight: "400",
+  variable: "--font-brand-fallback",
   subsets: ["latin", "latin-ext"],
+  weight: "400",
   display: "swap",
 });
 
@@ -87,16 +96,15 @@ const restaurantJsonLd = {
   openingHoursSpecification: [
     {
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-      ],
+      dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Sunday"],
       opens: "12:00",
-      closes: "21:30",
+      closes: "20:00",
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Friday", "Saturday"],
+      opens: "12:00",
+      closes: "21:00",
     },
   ],
   sameAs: [
@@ -113,7 +121,7 @@ export default function RootLayout({
   return (
     <html
       lang="pl"
-      className={`${openSans.variable} ${poiretOne.variable} h-full antialiased`}
+      className={`${inter.variable} ${newsreader.variable} ${poiretOne.variable} h-full antialiased`}
     >
       <head>
         {/* Schema.org Structured Data for Restaurant */}
@@ -141,7 +149,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body data-clarity-unmask="true" className="min-h-full flex flex-col font-sans">
+      <body
+        data-clarity-unmask="true"
+        className="min-h-full flex flex-col font-sans bg-[var(--bg-canvas)] text-[var(--text-ink)]"
+      >
         <ReservationModalProvider>
           {children}
           <ReservationModal />

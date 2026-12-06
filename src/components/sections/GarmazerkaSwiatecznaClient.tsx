@@ -4,16 +4,11 @@ import React from "react";
 import Link from "next/link";
 import {
   CalendarCheck,
-  Clock,
   Download,
-  Fish,
-  Flame,
   Mail,
   MapPin,
   Phone,
-  Salad,
   Sparkles,
-  Utensils,
 } from "lucide-react";
 
 interface DishVariant {
@@ -33,7 +28,6 @@ interface CateringItem {
 interface CateringCategory {
   title: string;
   subtitle: string;
-  icon: React.ReactNode;
   items: CateringItem[];
 }
 
@@ -41,7 +35,6 @@ const categories: CateringCategory[] = [
   {
     title: "Zupy i dania gorące",
     subtitle: "Tradycyjne wigilijne klasyki gotowe do podgrzania",
-    icon: <Flame className="w-5 h-5 text-[#D9A261]" />,
     items: [
       {
         name: "Barszcz czerwony Wege",
@@ -70,7 +63,6 @@ const categories: CateringCategory[] = [
   {
     title: "Mięsa pieczone i pasztet",
     subtitle: "Aromatyczne pieczenie i domowy pasztet na świąteczny stół",
-    icon: <Utensils className="w-5 h-5 text-[#D9A261]" />,
     items: [
       {
         name: "Schab ze śliwką",
@@ -99,7 +91,6 @@ const categories: CateringCategory[] = [
   {
     title: "Sałatki i dodatki",
     subtitle: "Klasyczne sałatki i dodatki przygotowane od podstaw",
-    icon: <Salad className="w-5 h-5 text-[#D9A261]" />,
     items: [
       {
         name: "Sałatka jarzynowa",
@@ -126,7 +117,6 @@ const categories: CateringCategory[] = [
   {
     title: "Śledzie i boczniaki",
     subtitle: "Świąteczne przystawki w marynatach i kremowych sosach",
-    icon: <Fish className="w-5 h-5 text-[#D9A261]" />,
     items: [
       {
         name: "Śledzie w sosie śmietanowym",
@@ -154,279 +144,296 @@ const categories: CateringCategory[] = [
 ];
 
 const mailtoHref =
-  "mailto:kontakt@bistropoleczka.pl?subject=Zam%C3%B3wienie%20-%20Garma%C5%BCerka%20%C5%9Awi%C4%85teczna%202026";
+  "mailto:kontakt@bistropoleczka.pl?subject=Zam%C3%B3wienie%20-%20Garma%C5%BCerka%20Wigilijna%202026";
 
 export default function GarmazerkaSwiatecznaClient() {
   return (
-    <div className="min-h-screen bg-[#FFFDF6] text-[#2D151E]">
-      {/* Top accent bar */}
-      <div className="h-1.5 bg-[#960C3F] shadow-sm shrink-0" />
-
+    <div className="bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24 border-b border-[#960C3F]/10 bg-gradient-to-b from-[#960C3F]/[0.04] via-transparent to-[#FFFDF6]">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-block rounded-full bg-[#960C3F]/10 border border-[#960C3F]/20 px-4 py-1.5 text-xs md:text-sm font-semibold text-[#960C3F] uppercase tracking-wider mb-6">
-            Bistro Poleczka · Wrocław (ul. Jaracza 77B) · Garmażerka Świąteczna
-          </div>
+      <section className="py-16 md:py-24 border-b border-[var(--border-hairline)]">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <p className="mb-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]"
+            />
+            Bistro Poleczka · Wrocław (ul. Jaracza 77B) · Garmażerka Wigilijna
+          </p>
 
-          <h1 className="font-heading text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-[#960C3F] mb-6 leading-[1.08]">
-            Oferta Świąteczna <span className="text-[#CA5254]">2026</span>
+          <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-medium leading-[1.06] tracking-[-0.02em] text-[var(--text-ink)] max-w-3xl">
+            Garmażerka Wigilijna 2026
             <span className="sr-only">
               {" "}
-              — Garmażerka świąteczna i potrawy wigilijne na wynos we Wrocławiu
+              — Garmażerka wigilijna i potrawy świąteczne na wynos we Wrocławiu
             </span>
           </h1>
 
-          <p className="max-w-3xl mx-auto text-lg sm:text-xl md:text-2xl text-[#960C3F]/80 leading-relaxed mb-8 font-light">
-            Domowe potrawy świąteczne na Twój wigilijny stół — przygotowane od podstaw w kuchni Bistro Poleczka przy ul. Stefana Jaracza 77B we Wrocławiu. Zamów z wyprzedzeniem i odbierz gotowe dania przed świętami.
+          <p className="mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-[var(--text-muted)]">
+            Domowe potrawy świąteczne na Twój wigilijny stół — przygotowane od
+            podstaw w kuchni Bistro Poleczka przy ul. Stefana Jaracza 77B we
+            Wrocławiu. Zamów z wyprzedzeniem i odbierz gotowe dania przed
+            świętami.
           </p>
 
-          {/* Prominent Order & Pickup Dates */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-2xl mx-auto mb-10">
-            <div className="flex-1 flex items-center justify-center gap-3 rounded-2xl bg-white border border-[#960C3F]/20 px-5 py-3.5 shadow-sm">
-              <CalendarCheck className="w-5 h-5 text-[#CA5254] shrink-0" />
-              <div className="text-left">
-                <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#960C3F]/60">
-                  Przyjmowanie zamówień
-                </span>
-                <span className="text-sm sm:text-base font-bold text-[#960C3F]">
-                  Zamów do 14.12
-                </span>
-              </div>
+          {/* Dates bar */}
+          <div className="mt-8 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3">
+              <span className="block text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                Przyjmowanie zamówień
+              </span>
+              <span className="mt-0.5 block text-sm font-semibold tabular-nums text-[var(--text-ink)]">
+                Zamów do 14.12
+              </span>
             </div>
-
-            <div className="flex-1 flex items-center justify-center gap-3 rounded-2xl bg-[#960C3F] text-[#FFFDF6] px-5 py-3.5 shadow-md shadow-[#960C3F]/20">
-              <Clock className="w-5 h-5 text-[#D9A261] shrink-0" />
-              <div className="text-left">
-                <span className="block text-[11px] uppercase tracking-wider font-semibold text-[#D9A261]">
-                  Odbiór w lokalu
-                </span>
-                <span className="text-sm sm:text-base font-bold">
-                  23.12 do godziny 18:00
-                </span>
-              </div>
+            <div className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-dark)] px-4 py-3 text-[var(--text-on-dark)]">
+              <span className="block text-[11px] uppercase tracking-[0.12em] text-[var(--text-on-dark-muted)]">
+                Odbiór w lokalu
+              </span>
+              <span className="mt-0.5 block text-sm font-semibold tabular-nums text-[#FFFCF5]">
+                23.12 do godziny 18:00
+              </span>
             </div>
           </div>
 
-          {/* Quick CTA buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-3xl mx-auto">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href={mailtoHref}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-[#960C3F] px-8 py-4 text-base font-semibold text-[#FFFDF6] shadow-lg shadow-[#960C3F]/25 hover:bg-[#CA5254] hover:shadow-xl transition-all whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] whitespace-nowrap"
             >
-              <Mail className="w-5 h-5 text-[#D9A261]" />
+              <Mail className="h-4 w-4" strokeWidth={1.5} />
               Zamów mailowo: kontakt@bistropoleczka.pl
             </a>
 
             <a
               href="/oferta-garmazerka-swiateczna-2026.pdf"
               download="Oferta_Swiateczna_2026_Garmazerka_Bistro_Poleczka.pdf"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#960C3F] px-8 py-4 text-base font-semibold text-[#960C3F] hover:bg-[#960C3F]/5 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-[var(--border-strong)] px-5 py-2.5 text-sm font-medium text-[var(--text-ink)] transition-colors hover:border-[var(--text-ink)] whitespace-nowrap"
             >
-              <Download className="w-4 h-4 text-[#D9A261]" />
+              <Download className="h-4 w-4" strokeWidth={1.5} />
               Pobierz ofertę (PDF)
             </a>
 
             <a
               href="tel:+48718808708"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-white border border-[#960C3F]/20 px-8 py-4 text-base font-semibold text-[#960C3F] hover:bg-[#FFFDF6] hover:border-[#960C3F]/40 transition-colors shadow-sm whitespace-nowrap shrink-0 min-w-[190px]"
+              className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-[var(--border-strong)] px-5 py-2.5 text-sm font-medium tabular-nums text-[var(--text-ink)] transition-colors hover:border-[var(--text-ink)] whitespace-nowrap"
             >
-              <Phone className="w-4 h-4 text-[#CA5254] shrink-0" />
-              <span>71 880 87 08</span>
+              <Phone className="h-4 w-4" strokeWidth={1.5} />
+              71 880 87 08
             </a>
           </div>
         </div>
       </section>
 
-      {/* Menu / Price List Section */}
-      <section className="py-14 md:py-24 mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-heading font-bold text-[#960C3F]">
-            Cennik garmażerki świątecznej
-          </h2>
-          <p className="text-base text-[#960C3F]/70 mt-2">
-            Wszystkie dania pakowane na wynos · Zamówienia przyjmujemy do 14 grudnia
-          </p>
-        </div>
+      {/* Printed Price List */}
+      <section className="bg-[var(--bg-surface)] py-20 lg:py-24 border-b border-[var(--border-hairline)]">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <div className="mb-12 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="font-heading text-3xl md:text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[var(--text-ink)]">
+              Cennik garmażerki wigilijnej
+            </h2>
+            <p className="text-sm tabular-nums text-[var(--text-muted)]">
+              Wszystkie dania pakowane na wynos · Zamówienia do 14 grudnia
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-          {categories.map((cat) => (
-            <div
-              key={cat.title}
-              className="rounded-3xl border border-[#960C3F]/15 bg-white p-6 sm:p-8 shadow-xl shadow-[#960C3F]/5 transition-all hover:border-[#960C3F]/30"
-            >
-              <div className="flex items-center gap-3.5 pb-5 mb-5 border-b border-[#960C3F]/10">
-                <div className="p-3 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] shrink-0">
-                  {cat.icon}
-                </div>
-                <div>
-                  <h3 className="text-2xl font-heading font-bold text-[#960C3F]">
+          <div className="grid grid-cols-1 gap-x-12 gap-y-12 md:grid-cols-2">
+            {categories.map((cat) => (
+              <div key={cat.title}>
+                <div className="border-b border-[#1F191A]/20 pb-3 mb-2">
+                  <h3 className="font-heading text-2xl font-medium text-[var(--text-ink)]">
                     {cat.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#960C3F]/65 mt-0.5">
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     {cat.subtitle}
                   </p>
                 </div>
-              </div>
 
-              <ul className="divide-y divide-[#960C3F]/10">
-                {cat.items.map((item) => (
-                  <li key={item.name} className="py-4 first:pt-1 last:pb-1">
-                    {item.variants ? (
-                      <div className="flex flex-col gap-2">
-                        <span className="text-base font-semibold text-[#2D151E]">
-                          {item.name}
-                        </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {item.variants.map((variant) => (
-                            <div
-                              key={variant.label}
-                              className="flex items-center justify-between rounded-xl bg-[#FFFDF6] border border-[#960C3F]/10 px-3.5 py-2"
-                            >
-                              <span className="text-xs sm:text-sm font-medium text-[#960C3F]/80">
-                                {variant.label}
-                              </span>
-                              <span className="text-sm sm:text-base font-bold tabular-nums text-[#960C3F]">
-                                {variant.price}
-                                <span className="text-xs font-medium text-[#960C3F]/65">
-                                  /{variant.unit}
-                                </span>
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-baseline justify-between gap-4">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm sm:text-base font-medium text-[#2D151E] leading-snug">
+                <ul className="divide-y divide-[var(--border-hairline)]">
+                  {cat.items.map((item) => (
+                    <li key={item.name} className="py-3.5">
+                      {item.variants ? (
+                        <div className="space-y-2">
+                          <span className="block text-[15px] font-semibold text-[var(--text-ink)]">
                             {item.name}
                           </span>
-                          {item.badge && (
-                            <span className="inline-flex items-center rounded-full bg-[#D9A261]/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#8F6229]">
-                              {item.badge}
-                            </span>
-                          )}
+                          <div className="space-y-1.5">
+                            {item.variants.map((variant) => (
+                              <div
+                                key={variant.label}
+                                className="flex items-baseline justify-between gap-4 text-sm"
+                              >
+                                <span className="text-[var(--text-muted)]">
+                                  {variant.label}
+                                </span>
+                                <span className="font-medium tabular-nums text-[var(--text-ink)]">
+                                  {variant.price}{" "}
+                                  <span className="text-xs text-[var(--text-muted)]">
+                                    / {variant.unit}
+                                  </span>
+                                </span>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                        <span className="shrink-0 text-base sm:text-lg font-bold tabular-nums text-[#960C3F] whitespace-nowrap">
-                          {item.price}
-                          <span className="text-xs sm:text-sm font-medium text-[#960C3F]/65">
-                            /{item.unit}
+                      ) : (
+                        <div className="flex items-baseline justify-between gap-4">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[15px] font-medium text-[var(--text-ink)]">
+                              {item.name}
+                            </span>
+                            {item.badge && (
+                              <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                                <span
+                                  aria-hidden="true"
+                                  className="h-1 w-1 rounded-full bg-[var(--brand-accent)]"
+                                />
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <span className="shrink-0 text-sm font-medium tabular-nums text-[var(--text-ink)] whitespace-nowrap">
+                            {item.price}{" "}
+                            <span className="text-xs text-[var(--text-muted)]">
+                              / {item.unit}
+                            </span>
                           </span>
-                        </span>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Organizational Info */}
-      <section className="py-14 md:py-20 bg-white border-y border-[#960C3F]/10">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-heading font-bold text-[#960C3F]">
-              Jak zamówić i odebrać?
-            </h2>
-            <p className="text-base text-[#960C3F]/70 mt-2">
-              Najważniejsze informacje dotyczące zamówień garmażerki świątecznej
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center flex flex-col items-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] flex items-center justify-center mx-auto mb-4">
-                <CalendarCheck className="w-6 h-6 text-[#D9A261]" />
-              </div>
-              <h3 className="font-heading font-bold text-xl text-[#960C3F] mb-3">
-                Zamówienia do 14.12
-              </h3>
-              <p className="text-sm text-[#960C3F]/75 leading-relaxed">
-                Zamówienia przyjmujemy do 14 grudnia mailowo (
-                <a
-                  href={mailtoHref}
-                  className="font-semibold text-[#960C3F] underline"
-                >
-                  kontakt@bistropoleczka.pl
-                </a>
-                ), telefonicznie pod numerem{" "}
-                <a
-                  href="tel:+48718808708"
-                  className="font-semibold text-[#960C3F] underline"
-                >
-                  71 880 87 08
-                </a>{" "}
-                oraz bezpośrednio w lokalu.
+      <section className="py-20 lg:py-24 border-b border-[var(--border-hairline)]">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-4">
+              <h2 className="font-heading text-3xl font-medium leading-[1.1] tracking-[-0.02em] text-[var(--text-ink)]">
+                Jak zamówić i odebrać?
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                Najważniejsze informacje dotyczące zamówień garmażerki
+                wigilijnej.
               </p>
             </div>
 
-            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center flex flex-col items-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] flex items-center justify-center mx-auto mb-4">
-                <MapPin className="w-6 h-6 text-[#D9A261]" />
-              </div>
-              <h3 className="font-heading font-bold text-xl text-[#960C3F] mb-3">
-                Odbiór 23.12 do 18:00
-              </h3>
-              <p className="text-sm text-[#960C3F]/75 leading-relaxed">
-                Odbiór osobisty zamówionych potraw odbywa się 23 grudnia do godziny 18:00 w Bistro Poleczka przy ul. Stefana Jaracza 77B we Wrocławiu.
-              </p>
-            </div>
+            <div className="lg:col-span-8">
+              <ul className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
+                <li className="flex items-start gap-4 py-5">
+                  <CalendarCheck
+                    className="mt-1 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+                    strokeWidth={1.5}
+                  />
+                  <div>
+                    <h3 className="text-sm font-semibold tabular-nums text-[var(--text-ink)]">
+                      Zamówienia do 14.12
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+                      Zamówienia przyjmujemy do 14 grudnia mailowo (
+                      <a
+                        href={mailtoHref}
+                        className="font-medium text-[var(--text-ink)] underline underline-offset-4"
+                      >
+                        kontakt@bistropoleczka.pl
+                      </a>
+                      ), telefonicznie pod numerem{" "}
+                      <a
+                        href="tel:+48718808708"
+                        className="font-medium tabular-nums text-[var(--text-ink)] underline underline-offset-4"
+                      >
+                        71 880 87 08
+                      </a>{" "}
+                      oraz bezpośrednio w lokalu.
+                    </p>
+                  </div>
+                </li>
 
-            <div className="rounded-3xl border border-[#960C3F]/10 bg-[#FFFDF6] p-8 text-center flex flex-col items-center justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-[#960C3F]/10 text-[#960C3F] flex items-center justify-center mx-auto mb-4">
-                  <Sparkles className="w-6 h-6 text-[#D9A261]" />
-                </div>
-                <h3 className="font-heading font-bold text-xl text-[#960C3F] mb-3">
-                  Wigilia firmowa w lokalu
-                </h3>
-                <p className="text-sm text-[#960C3F]/75 leading-relaxed mb-4">
-                  Planujesz spotkanie wigilijne dla firmy lub bliskich w naszej sali? Sprawdź przygotowane pakiety z pełną obsługą.
-                </p>
-              </div>
-              <Link
-                href="/oferta-wigilijna"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#960C3F] underline underline-offset-4 hover:text-[#CA5254] transition-colors"
-              >
-                Zobacz ofertę wigilijną 2026 &rarr;
-              </Link>
+                <li className="flex items-start gap-4 py-5">
+                  <MapPin
+                    className="mt-1 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+                    strokeWidth={1.5}
+                  />
+                  <div>
+                    <h3 className="text-sm font-semibold tabular-nums text-[var(--text-ink)]">
+                      Odbiór 23.12 do 18:00
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+                      Odbiór osobisty zamówionych potraw odbywa się 23 grudnia
+                      do godziny 18:00 w Bistro Poleczka przy ul. Stefana
+                      Jaracza 77B we Wrocławiu.
+                    </p>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-4 py-5">
+                  <Sparkles
+                    className="mt-1 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+                    strokeWidth={1.5}
+                  />
+                  <div>
+                    <h3 className="text-sm font-semibold text-[var(--text-ink)]">
+                      Wigilia firmowa w lokalu
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+                      Planujesz spotkanie wigilijne dla firmy lub bliskich w
+                      naszej sali?{" "}
+                      <Link
+                        href="/oferta-wigilijna"
+                        className="font-medium text-[var(--brand-primary)] underline underline-offset-4 hover:text-[var(--brand-primary-hover)]"
+                      >
+                        Zobacz ofertę wigilijną 2026 &rarr;
+                      </Link>
+                    </p>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Bottom CTA Section */}
-      <section className="py-16 md:py-24 mx-auto max-w-7xl px-6 lg:px-8 text-center">
-        <div className="rounded-3xl bg-gradient-to-br from-[#960C3F] to-[#740930] p-8 sm:p-14 md:p-16 text-[#FFFDF6] shadow-2xl shadow-[#960C3F]/30 relative overflow-hidden max-w-5xl mx-auto">
-          <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#D9A261] mb-2">
-            Zamów do 14.12 · Odbiór 23.12 do godziny 18:00
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-heading font-bold mb-4">
-            Zamów garmażerkę świąteczną
-          </h2>
-          <p className="max-w-2xl mx-auto text-base sm:text-lg text-[#FFFDF6]/85 mb-10 leading-relaxed">
-            Wyślij nam listę wybranych potraw mailowo lub zadzwoń — potwierdzimy Twoje zamówienie i przygotujemy wszystko na 23 grudnia.
-          </p>
+      {/* Bottom Dark CTA */}
+      <section className="py-20 lg:py-24">
+        <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+          <div className="rounded-[4px] bg-[var(--bg-dark)] p-8 md:p-14 text-[var(--text-on-dark)]">
+            <p className="mb-3 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] tabular-nums text-[var(--text-on-dark-muted)]">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]"
+              />
+              Zamów do 14.12 · Odbiór 23.12 do godziny 18:00
+            </p>
+            <h2 className="font-heading text-3xl md:text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[#FFFCF5]">
+              Zamów garmażerkę wigilijną
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-on-dark-muted)]">
+              Wyślij nam listę wybranych potraw mailowo lub zadzwoń —
+              potwierdzimy Twoje zamówienie i przygotujemy wszystko na 23
+              grudnia.
+            </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href={mailtoHref}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-[#D9A261] px-8 py-4 text-base font-bold text-[#2D151E] shadow-lg shadow-[#D9A261]/20 hover:bg-[#e6b377] transition-all whitespace-nowrap"
-            >
-              <Mail className="w-5 h-5" />
-              Napisz maila: kontakt@bistropoleczka.pl
-            </a>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href={mailtoHref}
+                className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#FFFCF5] px-5 py-2.5 text-sm font-medium text-[#1F191A] transition-colors hover:bg-[#F5EFE4] whitespace-nowrap"
+              >
+                <Mail className="h-4 w-4" strokeWidth={1.5} />
+                Napisz maila: kontakt@bistropoleczka.pl
+              </a>
 
-            <a
-              href="tel:+48718808708"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-white/40 px-8 py-4 text-base font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 min-w-[190px]"
-            >
-              <Phone className="w-4 h-4 shrink-0" />
-              <span>71 880 87 08</span>
-            </a>
+              <a
+                href="tel:+48718808708"
+                className="inline-flex items-center justify-center gap-2 rounded-[4px] border border-white/25 px-5 py-2.5 text-sm font-medium tabular-nums text-[#FFFCF5] transition-colors hover:border-white whitespace-nowrap"
+              >
+                <Phone className="h-4 w-4" strokeWidth={1.5} />
+                71 880 87 08
+              </a>
+            </div>
           </div>
         </div>
       </section>
