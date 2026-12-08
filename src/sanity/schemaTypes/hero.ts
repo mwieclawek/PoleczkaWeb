@@ -20,11 +20,11 @@ export const heroType = defineType({
     }),
     defineField({
       name: 'editorialHeadline',
-      title: 'Nagłówek główny H1 (np. Kuchnia polska bez zadęcia)',
+      title: 'Nagłówek główny H1 (np. Kuchnia polska po naszemu)',
       description:
         'Główny tytuł w nowym układzie edytorskim. Jeśli pusty, używany jest domyślny nagłówek lub starsze pola poniżej.',
       type: 'string',
-      initialValue: 'Kuchnia polska bez zadęcia',
+      initialValue: 'Kuchnia polska po naszemu',
     }),
     defineField({
       name: 'subtitle',
