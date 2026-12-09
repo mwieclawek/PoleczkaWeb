@@ -1,14 +1,4 @@
-import {
-  doc,
-  setDoc,
-  getDocs,
-  collection,
-  updateDoc,
-  serverTimestamp,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import fs from "fs";
-import path from "path";
+import { adminDb } from "@/lib/firebase-admin";
 
 export type ReservationStatus = "pending" | "confirmed" | "rejected";
 
@@ -38,12 +28,11 @@ export interface ReservationStoreItem {
   notifications?: ReservationNotifications;
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const FILE_PATH = path.join(DATA_DIR, "reservations.json");
-const TMP_FILE_PATH = "/tmp/poleczka_reservations.json";
+export const RESERVATIONS_COLLECTION = "reservations";
 
-function normalizeTimestampValue(value: unknown): string | undefined {
-  if (typeof value === "string") return value;
+export function normalizeTimestampValue(value: unknown): string | undefined {
+  if (typeof value === "string" && value.trim()) return value;
+  if (value instanceof Date) return value.toISOString();
   if (
     typeof value === "object" &&
     value !== null &&
@@ -59,276 +48,311 @@ function normalizeTimestampValue(value: unknown): string | undefined {
   return undefined;
 }
 
-function loadDiskReservations(): ReservationStoreItem[] {
-  try {
-    if (fs.existsSync(FILE_PATH)) {
-      const content = fs.readFileSync(FILE_PATH, "utf-8");
-      const parsed: unknown = JSON.parse(content);
-      if (Array.isArray(parsed)) return parsed as ReservationStoreItem[];
-    }
-  } catch {
-    // Ignore read error
+export function sanitizeNotifications(
+  input?: Partial<ReservationNotifications> | null
+): ReservationNotifications {
+  const out: ReservationNotifications = {};
+  if (!input) return out;
+  if (input.telegramSentAt !== undefined) out.telegramSentAt = input.telegramSentAt;
+  if (input.receivedEmailSentAt !== undefined) {
+    out.receivedEmailSentAt = input.receivedEmailSentAt;
   }
-  try {
-    if (fs.existsSync(TMP_FILE_PATH)) {
-      const content = fs.readFileSync(TMP_FILE_PATH, "utf-8");
-      const parsed: unknown = JSON.parse(content);
-      if (Array.isArray(parsed)) return parsed as ReservationStoreItem[];
-    }
-  } catch {
-    // Ignore read error
+  if (input.decisionStatus !== undefined) out.decisionStatus = input.decisionStatus;
+  if (input.decisionEmailSentAt !== undefined) {
+    out.decisionEmailSentAt = input.decisionEmailSentAt;
   }
-  return [];
+  if (input.decisionSmsSentAt !== undefined) {
+    out.decisionSmsSentAt = input.decisionSmsSentAt;
+  }
+  if (input.lastError !== undefined) out.lastError = input.lastError;
+  if (input.updatedAt !== undefined) out.updatedAt = input.updatedAt;
+  return out;
 }
 
-function saveDiskReservations(items: ReservationStoreItem[]) {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(FILE_PATH, JSON.stringify(items, null, 2), "utf-8");
-  } catch {
-    try {
-      fs.writeFileSync(TMP_FILE_PATH, JSON.stringify(items, null, 2), "utf-8");
-    } catch {
-      // Ignore write errors in restricted environments
+function stripUndefined(
+  input: Record<string, unknown>
+): Record<string, unknown> {
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (value !== undefined) {
+      cleaned[key] = value;
     }
   }
+  return cleaned;
 }
 
-// In-memory server cache backed by disk file
-const globalStore = globalThis as unknown as {
-  __poleczka_reservations__?: ReservationStoreItem[];
-};
-
-function getOrInitStore(): ReservationStoreItem[] {
-  if (
-    !globalStore.__poleczka_reservations__ ||
-    globalStore.__poleczka_reservations__.length === 0
-  ) {
-    globalStore.__poleczka_reservations__ = loadDiskReservations();
-  }
-  return globalStore.__poleczka_reservations__;
-}
-
-function findReservationIndex(
-  store: ReservationStoreItem[],
-  item: Pick<ReservationStoreItem, "id" | "name" | "phone" | "date" | "time">
-): number {
-  const normName = item.name.trim().toLowerCase();
-  const normPhone = item.phone.trim();
-
-  return store.findIndex(
-    (r) =>
-      r.id === item.id ||
-      (Boolean(normName) &&
-        Boolean(normPhone) &&
-        r.name.trim().toLowerCase() === normName &&
-        r.phone.trim() === normPhone &&
-        r.date === item.date &&
-        r.time === item.time)
-  );
-}
-
-/**
- * Returns a reservation from the in-memory/disk store by ID.
- */
-export function getReservationFromStoreById(
-  id: string
-): ReservationStoreItem | undefined {
-  const store = getOrInitStore();
-  return store.find((r) => r.id === id);
-}
-
-/**
- * Synchronously upserts a reservation in memory and on disk without triggering Firestore writes.
- */
-export function upsertReservationInMemoryAndDisk(
-  item: ReservationStoreItem
-): ReservationStoreItem {
-  const store = getOrInitStore();
-  const existingIndex = findReservationIndex(store, item);
-
-  const normalizedCreatedAt = item.createdAt || new Date().toISOString();
-
-  if (existingIndex >= 0) {
-    const existing = store[existingIndex];
-    const merged: ReservationStoreItem = {
-      ...existing,
-      ...item,
-      createdAt: existing.createdAt || normalizedCreatedAt,
-      status: existing.status !== "pending" ? existing.status : item.status,
-      notifications:
-        existing.notifications || item.notifications
-          ? { ...existing.notifications, ...item.notifications }
-          : undefined,
-    };
-    store[existingIndex] = merged;
-    saveDiskReservations(store);
-    return merged;
-  }
-
-  const createdItem: ReservationStoreItem = {
-    ...item,
-    createdAt: normalizedCreatedAt,
-  };
-  store.unshift(createdItem);
-
-  if (store.length > 500) {
-    store.pop();
-  }
-
-  saveDiskReservations(store);
-  return createdItem;
-}
-
-/**
- * Synchronously patches an existing reservation in memory and on disk without touching Firestore.
- */
-export function patchReservationInMemoryAndDisk(
+export function mapDocToReservation(
   id: string,
-  patch: Partial<ReservationStoreItem>
-): ReservationStoreItem | undefined {
-  const store = getOrInitStore();
-  const idx = store.findIndex((r) => r.id === id);
-  if (idx < 0) return undefined;
+  raw: Record<string, unknown>
+): ReservationStoreItem {
+  const status: ReservationStatus =
+    raw.status === "confirmed" || raw.status === "rejected"
+      ? raw.status
+      : "pending";
 
-  const existing = store[idx];
-  const updated: ReservationStoreItem = {
-    ...existing,
-    ...patch,
-    id: existing.id,
-    notifications:
-      existing.notifications || patch.notifications
-        ? { ...existing.notifications, ...patch.notifications }
-        : undefined,
+  const notes = typeof raw.notes === "string" ? raw.notes : undefined;
+  const rejectionReason =
+    typeof raw.rejectionReason === "string" && raw.rejectionReason.trim()
+      ? raw.rejectionReason
+      : undefined;
+  const createdAt = normalizeTimestampValue(raw.createdAt);
+  const updatedAt = normalizeTimestampValue(raw.updatedAt);
+  const notifications =
+    raw.notifications && typeof raw.notifications === "object"
+      ? sanitizeNotifications(raw.notifications as Partial<ReservationNotifications>)
+      : undefined;
+
+  return {
+    id,
+    name: typeof raw.name === "string" ? raw.name : "",
+    phone: typeof raw.phone === "string" ? raw.phone : "",
+    email: typeof raw.email === "string" ? raw.email : "",
+    date: typeof raw.date === "string" ? raw.date : "",
+    time: typeof raw.time === "string" ? raw.time : "",
+    guests: typeof raw.guests === "string" ? raw.guests : "",
+    ...(notes !== undefined ? { notes } : {}),
+    ...(rejectionReason !== undefined ? { rejectionReason } : {}),
+    status,
+    ...(createdAt !== undefined ? { createdAt } : {}),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+    ...(notifications && Object.keys(notifications).length > 0
+      ? { notifications }
+      : {}),
   };
-  store[idx] = updated;
-  saveDiskReservations(store);
-  return updated;
 }
 
-export function saveReservationToStore(
-  item: ReservationStoreItem
-): ReservationStoreItem {
-  const updatedItem = upsertReservationInMemoryAndDisk(item);
+/**
+ * Fetches a single reservation document from Cloud Firestore by ID.
+ */
+export async function getReservationFromStoreById(
+  id: string
+): Promise<ReservationStoreItem | undefined> {
+  const cleanId = id.trim();
+  if (!cleanId) return undefined;
 
-  // Attempt async write to Firestore for backwards compatibility
   try {
-    setDoc(
-      doc(db, "reservations", updatedItem.id),
-      {
-        name: updatedItem.name,
-        phone: updatedItem.phone,
-        email: updatedItem.email,
-        date: updatedItem.date,
-        time: updatedItem.time,
-        guests: updatedItem.guests,
-        notes: updatedItem.notes || "",
-        status: updatedItem.status,
-        createdAt: serverTimestamp(),
-      },
-      { merge: true }
-    ).catch((err: unknown) =>
-      console.warn(
-        "Firestore async server write warning:",
-        err instanceof Error ? err.message : err
+    const snap = await adminDb
+      .collection(RESERVATIONS_COLLECTION)
+      .doc(cleanId)
+      .get();
+
+    if (!snap.exists) {
+      return undefined;
+    }
+
+    const data = snap.data();
+    if (!data) return undefined;
+
+    return mapDocToReservation(snap.id, data as Record<string, unknown>);
+  } catch (err) {
+    console.error(
+      `[ReservationsStore] Failed to fetch reservation ${cleanId}:`,
+      err
+    );
+    throw err;
+  }
+}
+
+/**
+ * Fetches all reservations from Cloud Firestore sorted descending by createdAt/date.
+ */
+export async function getAllReservationsFromStore(): Promise<
+  ReservationStoreItem[]
+> {
+  try {
+    const snap = await adminDb.collection(RESERVATIONS_COLLECTION).get();
+    const items = snap.docs.map((d) =>
+      mapDocToReservation(d.id, d.data() as Record<string, unknown>)
+    );
+
+    return items.sort((a, b) =>
+      String(b.createdAt || b.date || "").localeCompare(
+        String(a.createdAt || a.date || "")
       )
     );
   } catch (err) {
-    console.warn("Firestore sync server write warning:", err);
+    console.error("[ReservationsStore] Failed to list reservations:", err);
+    throw err;
   }
-
-  return updatedItem;
 }
 
-export async function getAllReservationsFromStore(): Promise<ReservationStoreItem[]> {
-  const store = getOrInitStore();
+/**
+ * Upserts a reservation document in Cloud Firestore without overwriting an existing createdAt.
+ */
+export async function saveReservationToStore(
+  item: ReservationStoreItem
+): Promise<ReservationStoreItem> {
+  const cleanId = item.id.trim();
+  if (!cleanId) {
+    throw new Error("Reservation ID is required");
+  }
 
   try {
-    const snap = await getDocs(collection(db, "reservations"));
-    const firestoreItems: ReservationStoreItem[] = snap.docs.map((d) => {
-      const raw = d.data() as Record<string, unknown>;
-      return {
-        id: d.id,
-        name: typeof raw.name === "string" ? raw.name : "",
-        phone: typeof raw.phone === "string" ? raw.phone : "",
-        email: typeof raw.email === "string" ? raw.email : "",
-        date: typeof raw.date === "string" ? raw.date : "",
-        time: typeof raw.time === "string" ? raw.time : "",
-        guests: typeof raw.guests === "string" ? raw.guests : "",
-        notes: typeof raw.notes === "string" ? raw.notes : undefined,
-        rejectionReason:
-          typeof raw.rejectionReason === "string"
-            ? raw.rejectionReason
-            : undefined,
-        status:
-          raw.status === "confirmed" || raw.status === "rejected"
-            ? raw.status
-            : "pending",
-        createdAt: normalizeTimestampValue(raw.createdAt),
-        updatedAt: normalizeTimestampValue(raw.updatedAt),
-        notifications:
-          raw.notifications && typeof raw.notifications === "object"
-            ? (raw.notifications as ReservationNotifications)
-            : undefined,
-      };
+    const docRef = adminDb.collection(RESERVATIONS_COLLECTION).doc(cleanId);
+    const existingSnap = await docRef.get();
+    const existing =
+      existingSnap.exists && existingSnap.data()
+        ? mapDocToReservation(
+            existingSnap.id,
+            existingSnap.data() as Record<string, unknown>
+          )
+        : undefined;
+
+    const nowIso = new Date().toISOString();
+    const finalStatus: ReservationStatus =
+      existing && existing.status !== "pending" ? existing.status : item.status;
+
+    const mergedNotifications =
+      existing?.notifications || item.notifications
+        ? sanitizeNotifications({
+            ...existing?.notifications,
+            ...item.notifications,
+          })
+        : undefined;
+
+    const createdAt = existing?.createdAt || item.createdAt || nowIso;
+    const updatedAt = item.updatedAt || nowIso;
+
+    const writePayload = stripUndefined({
+      name: item.name,
+      phone: item.phone,
+      email: item.email,
+      date: item.date,
+      time: item.time,
+      guests: item.guests,
+      notes: item.notes ?? existing?.notes ?? "",
+      rejectionReason: item.rejectionReason ?? existing?.rejectionReason,
+      status: finalStatus,
+      updatedAt,
+      ...(existing?.createdAt ? {} : { createdAt }),
+      ...(mergedNotifications && Object.keys(mergedNotifications).length > 0
+        ? { notifications: mergedNotifications }
+        : {}),
     });
 
-    // Merge Firestore items into in-memory store
-    for (const item of firestoreItems) {
-      const idx = findReservationIndex(store, item);
+    await docRef.set(writePayload, { merge: true });
 
-      if (idx >= 0) {
-        if (item.status && item.status !== store[idx].status) {
-          store[idx].status = item.status;
-        }
-        if (item.notifications) {
-          store[idx].notifications = {
-            ...store[idx].notifications,
-            ...item.notifications,
-          };
-        }
-        if (item.rejectionReason) {
-          store[idx].rejectionReason = item.rejectionReason;
-        }
-        if (item.updatedAt) {
-          store[idx].updatedAt = item.updatedAt;
-        }
-      } else {
-        store.push(item);
-      }
-    }
+    return {
+      ...existing,
+      ...item,
+      id: cleanId,
+      notes: item.notes ?? existing?.notes ?? "",
+      ...(item.rejectionReason ?? existing?.rejectionReason
+        ? { rejectionReason: item.rejectionReason ?? existing?.rejectionReason }
+        : {}),
+      status: finalStatus,
+      createdAt,
+      updatedAt,
+      ...(mergedNotifications && Object.keys(mergedNotifications).length > 0
+        ? { notifications: mergedNotifications }
+        : {}),
+    };
   } catch (err) {
-    console.warn("Firestore fetch error, returning in-memory store:", err);
+    console.error(
+      `[ReservationsStore] Failed to save reservation ${cleanId}:`,
+      err
+    );
+    throw err;
   }
-
-  saveDiskReservations(store);
-
-  // Sort descending by createdAt/date
-  return [...store].sort((a, b) =>
-    String(b.createdAt || b.date || "").localeCompare(
-      String(a.createdAt || a.date || "")
-    )
-  );
 }
 
-export function updateReservationStatusInStore(
+/**
+ * Patches selected fields of a reservation document in Cloud Firestore.
+ * Preserves existing createdAt and merges notification metadata.
+ */
+export async function patchReservationInStore(
   id: string,
-  status: "confirmed" | "rejected"
-) {
-  patchReservationInMemoryAndDisk(id, {
+  patch: Partial<ReservationStoreItem>
+): Promise<ReservationStoreItem> {
+  const cleanId = id.trim();
+  if (!cleanId) {
+    throw new Error("Reservation ID is required");
+  }
+
+  try {
+    const docRef = adminDb.collection(RESERVATIONS_COLLECTION).doc(cleanId);
+    const existingSnap = await docRef.get();
+    const existing =
+      existingSnap.exists && existingSnap.data()
+        ? mapDocToReservation(
+            existingSnap.id,
+            existingSnap.data() as Record<string, unknown>
+          )
+        : undefined;
+
+    const nowIso = new Date().toISOString();
+    const mergedNotifications =
+      existing?.notifications || patch.notifications
+        ? sanitizeNotifications({
+            ...existing?.notifications,
+            ...patch.notifications,
+          })
+        : undefined;
+
+    const { id: _ignoredId, createdAt: _ignoredCreatedAt, notifications: _ignoredNotif, ...restPatch } =
+      patch;
+    void _ignoredId;
+    void _ignoredCreatedAt;
+    void _ignoredNotif;
+
+    const updatedAt = patch.updatedAt || nowIso;
+
+    const writePayload = stripUndefined({
+      ...restPatch,
+      updatedAt,
+      ...(!existing?.createdAt && patch.createdAt
+        ? { createdAt: patch.createdAt }
+        : {}),
+      ...(mergedNotifications && Object.keys(mergedNotifications).length > 0
+        ? { notifications: mergedNotifications }
+        : {}),
+    });
+
+    await docRef.set(writePayload, { merge: true });
+
+    const finalCreatedAt = existing?.createdAt || patch.createdAt;
+
+    return {
+      id: cleanId,
+      name: patch.name ?? existing?.name ?? "",
+      phone: patch.phone ?? existing?.phone ?? "",
+      email: patch.email ?? existing?.email ?? "",
+      date: patch.date ?? existing?.date ?? "",
+      time: patch.time ?? existing?.time ?? "",
+      guests: patch.guests ?? existing?.guests ?? "",
+      ...(patch.notes ?? existing?.notes !== undefined
+        ? { notes: patch.notes ?? existing?.notes }
+        : {}),
+      ...(patch.rejectionReason ?? existing?.rejectionReason
+        ? { rejectionReason: patch.rejectionReason ?? existing?.rejectionReason }
+        : {}),
+      status: patch.status ?? existing?.status ?? "pending",
+      ...(finalCreatedAt ? { createdAt: finalCreatedAt } : {}),
+      updatedAt,
+      ...(mergedNotifications && Object.keys(mergedNotifications).length > 0
+        ? { notifications: mergedNotifications }
+        : {}),
+    };
+  } catch (err) {
+    console.error(
+      `[ReservationsStore] Failed to patch reservation ${cleanId}:`,
+      err
+    );
+    throw err;
+  }
+}
+
+/**
+ * Updates reservation status (and optional rejectionReason) in Cloud Firestore.
+ */
+export async function updateReservationStatusInStore(
+  id: string,
+  status: "confirmed" | "rejected",
+  reason?: string
+): Promise<ReservationStoreItem> {
+  return patchReservationInStore(id, {
     status,
+    ...(reason?.trim() ? { rejectionReason: reason.trim() } : {}),
     updatedAt: new Date().toISOString(),
   });
-
-  try {
-    updateDoc(doc(db, "reservations", id), { status }).catch(() => {
-      setDoc(doc(db, "reservations", id), { status }, { merge: true }).catch(
-        () => {}
-      );
-    });
-  } catch {
-    // Ignore sync errors
-  }
 }

@@ -4,8 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { analytics } from "@/lib/analytics";
 import {
   buildReservationDayOption,
@@ -45,32 +43,6 @@ function parseSlotMinutes(slot: string): number {
 
 function createReservationId(): string {
   return `res_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-}
-
-function saveReservationToLocalStorage(
-  docData: Record<string, unknown>
-): string {
-  const id =
-    typeof docData.id === "string" && docData.id
-      ? docData.id
-      : `local_${Date.now()}`;
-  try {
-    const raw = localStorage.getItem("poleczka_reservations") || "[]";
-    const parsed: unknown = JSON.parse(raw);
-    const existing = Array.isArray(parsed)
-      ? (parsed as Array<Record<string, unknown>>)
-      : [];
-    const newEntry: Record<string, unknown> = {
-      ...docData,
-      id,
-      createdAt: new Date().toISOString(),
-    };
-    existing.unshift(newEntry);
-    localStorage.setItem("poleczka_reservations", JSON.stringify(existing));
-  } catch {
-    // localStorage not available
-  }
-  return id;
 }
 
 const step2Schema = z.object({
@@ -303,69 +275,40 @@ export function ReservationForm({
     };
 
     const reservationId = createReservationId();
-    let persistedOnServer = false;
 
-    // 1. Trigger server-side endpoint first (persists reservation, notifies Telegram & sends pending email)
     try {
-      const apiRes = await fetch("/api/reservations/notify-telegram", {
+      const apiRes = await fetch("/api/reservations/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: reservationId, ...docData }),
       });
-      if (apiRes.ok) {
-        const apiJson = (await apiRes.json()) as {
-          persistedToFirestore?: boolean;
-        };
-        persistedOnServer = Boolean(apiJson?.persistedToFirestore);
-      }
-    } catch (err) {
-      console.error("Failed to trigger reservation notification API:", err);
-    }
 
-    // 2. Fallback to client-side Firestore write (with merge: true) only if server persistence failed
-    if (!persistedOnServer) {
-      let timeoutId: ReturnType<typeof setTimeout> | undefined;
-      try {
-        const timeout = new Promise<never>((_, reject) => {
-          timeoutId = setTimeout(
-            () => reject(new Error("Firebase timeout")),
-            3000
-          );
-        });
-        await Promise.race([
-          setDoc(
-            doc(db, "reservations", reservationId),
-            {
-              ...docData,
-              createdAt: serverTimestamp(),
-            },
-            { merge: true }
-          ),
-          timeout,
-        ]);
-      } catch (err: unknown) {
-        console.warn(
-          "Client Firestore write fallback:",
-          err instanceof Error ? err.message : err
+      if (!apiRes.ok) {
+        const errJson = (await apiRes.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          errJson?.error || `Błąd serwera (${apiRes.status})`
         );
-        saveReservationToLocalStorage({ ...docData, id: reservationId });
-      } finally {
-        if (timeoutId !== undefined) {
-          clearTimeout(timeoutId);
-        }
       }
-    }
 
-    analytics.reservationSuccess({ guests: docData.guests });
-    setSubmittedSummary({
-      name: docData.name,
-      phone: docData.phone,
-      email: docData.email,
-      guestsLabel,
-      fullPolishDate: selectedDay.fullPolishDate,
-      time: selectedTime,
-    });
-    setIsSubmitting(false);
+      analytics.reservationSuccess({ guests: docData.guests });
+      setSubmittedSummary({
+        name: docData.name,
+        phone: docData.phone,
+        email: docData.email,
+        guestsLabel,
+        fullPolishDate: selectedDay.fullPolishDate,
+        time: selectedTime,
+      });
+    } catch (err) {
+      console.error("Failed to create reservation via server API:", err);
+      setSubmitError(
+        `Nie udało się wysłać rezerwacji. Spróbuj ponownie za chwilę lub zadzwoń do nas: ${venuePhone}.`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {

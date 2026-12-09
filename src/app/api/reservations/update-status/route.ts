@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  createUnauthorizedAdminResponse,
+  isAuthorizedAdminRequest,
+} from "@/lib/admin-auth";
 import { processReservationStatusChange } from "@/lib/reservation-notifications";
 import type { ReservationStoreItem } from "@/lib/reservations-store";
 
 export async function POST(req: NextRequest) {
+  if (!isAuthorizedAdminRequest(req)) {
+    return createUnauthorizedAdminResponse();
+  }
+
   try {
     const body = (await req.json()) as {
       id?: unknown;

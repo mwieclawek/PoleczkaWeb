@@ -1,13 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import {
-  collection,
-  onSnapshot,
-  doc,
-  updateDoc,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import type { ReservationNotifications } from "@/lib/reservations-store";
 import {
   Bell,
@@ -27,6 +20,7 @@ import {
   X,
   WifiOff,
   Send,
+  RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -116,31 +110,18 @@ function deduplicateReservations(items: ReservationItem[]): ReservationItem[] {
 
 export default function AdminReservationsPage() {
   const [reservations, setReservations] = useState<ReservationItem[]>([]);
-  const [localReservations, setLocalReservations] = useState<ReservationItem[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [activeTab, setActiveTab] = useState<
     "pending" | "confirmed" | "rejected" | "all"
   >("all");
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isAudioUnlocked, setIsAudioUnlocked] = useState<boolean>(false);
-  const [firebaseError, setFirebaseError] = useState<string | null>(null);
-  const [serverReservations, setServerReservations] = useState<ReservationItem[]>([]);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [statusFeedback, setStatusFeedback] = useState<{
     type: "success" | "warning";
     message: string;
   } | null>(null);
-
-  // Update status in localStorage
-  const updateLocalStatus = (id: string, status: "confirmed" | "rejected") => {
-    try {
-      const stored: ReservationItem[] = JSON.parse(
-        localStorage.getItem("poleczka_reservations") || "[]"
-      );
-      const updated = stored.map((r) => (r.id === id ? { ...r, status } : r));
-      localStorage.setItem("poleczka_reservations", JSON.stringify(updated));
-      setLocalReservations(updated);
-    } catch {}
-  };
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const chimeIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -209,86 +190,89 @@ export default function AdminReservationsPage() {
     }
   };
 
-  // Fetch reservations from server API poller
+  // Fetch reservations from server API
   const apiPollRef = useRef<NodeJS.Timeout | null>(null);
 
-  // --- Firestore real-time listener & API poller ---
+  const fetchServerReservations = useCallback(async () => {
+    try {
+      const res = await fetch("/api/reservations/list", {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          errBody?.error || `Błąd pobierania rezerwacji (HTTP ${res.status})`
+        );
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        reservations?: ReservationItem[];
+        error?: string;
+      };
+      if (data.ok && Array.isArray(data.reservations)) {
+        setReservations(data.reservations);
+        setApiError(null);
+      } else {
+        throw new Error(data.error || "Nieprawidłowa odpowiedź serwera");
+      }
+    } catch (err) {
+      console.error("Failed to fetch reservations:", err);
+      setApiError(
+        err instanceof Error
+          ? err.message
+          : "Nie udało się pobrać listy rezerwacji z serwera."
+      );
+    }
+  }, []);
+
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await fetchServerReservations();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  // --- Server API poller (15s + window focus refresh) ---
   useEffect(() => {
-    let mounted = true;
+    let active = true;
 
-    const fetchServer = async () => {
-      try {
-        const res = await fetch("/api/reservations/list");
-        if (res.ok && mounted) {
-          const data = await res.json();
-          if (data.ok && Array.isArray(data.reservations)) {
-            setServerReservations(data.reservations);
-          }
-        }
-      } catch {}
+    const loadInitial = async () => {
+      if (!active) return;
+      await fetchServerReservations();
     };
+    const initTimer = setTimeout(() => {
+      void loadInitial();
+    }, 0);
 
-    const loadLocal = () => {
-      if (!mounted) return;
-      try {
-        const stored = JSON.parse(
-          localStorage.getItem("poleczka_reservations") || "[]"
-        ) as ReservationItem[];
-        setLocalReservations(stored);
-      } catch {
-        setLocalReservations([]);
-      }
+    const handleFocus = () => {
+      void fetchServerReservations();
     };
+    window.addEventListener("focus", handleFocus);
 
-    // Initial load
-    loadLocal();
-    fetchServer();
-
-    // Query without orderBy to avoid requiring a Firestore composite index on production
-    const q = collection(db, "reservations");
-
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        if (!mounted) return;
-        setFirebaseError(null);
-        const items: ReservationItem[] = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<ReservationItem, "id">),
-        }));
-        setReservations(items);
-      },
-      (error) => {
-        console.warn("Firestore onSnapshot warning:", error);
-      }
-    );
-
-    // Clear any previous interval before setting a new one (safety)
     if (apiPollRef.current) {
       clearInterval(apiPollRef.current);
     }
 
     apiPollRef.current = setInterval(() => {
-      loadLocal();
-      fetchServer();
-    }, 180000); // 3 minuty
+      void fetchServerReservations();
+    }, 15000);
 
     return () => {
-      mounted = false;
-      unsubscribe();
+      active = false;
+      clearTimeout(initTimer);
+      window.removeEventListener("focus", handleFocus);
       if (apiPollRef.current) {
         clearInterval(apiPollRef.current);
         apiPollRef.current = null;
       }
     };
-  }, []);
+  }, [fetchServerReservations]);
 
-  // Merge Firestore + server API + localStorage reservations (deduplicate by key/id)
-  const allReservations = deduplicateReservations([
-    ...reservations,
-    ...serverReservations,
-    ...localReservations,
-  ]);
+  const allReservations = deduplicateReservations(reservations);
 
   // --- Chime loop when there are pending reservations ---
   useEffect(() => {
@@ -318,89 +302,76 @@ export default function AdminReservationsPage() {
   const activeModal =
     allReservations.find((r) => r.status === "pending") ?? null;
 
-  // --- Update reservation status (server API single source of truth + Firestore fallback) ---
+  // --- Update reservation status (server API single source of truth) ---
   const updateReservationStatus = async (
     id: string,
     status: "confirmed" | "rejected"
   ) => {
     const targetItem = allReservations.find((r) => r.id === id);
 
-    // Optimistically update UI states immediately
+    // Optimistically update UI state immediately
     setReservations((prev) =>
       prev.map((r) => (r.id === id ? { ...r, status } : r))
     );
-    setServerReservations((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status } : r))
-    );
-    if (id.startsWith("local_")) {
-      updateLocalStatus(id, status);
-    }
 
-    // Call server API route first (persists status & dispatches Resend email + Zadarma SMS)
-    let apiSucceeded = false;
     try {
       const res = await fetch("/api/reservations/update-status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status, reservation: targetItem }),
       });
-      apiSucceeded = res.ok;
-      if (res.ok) {
-        const json = (await res.json()) as {
-          emailSent?: boolean;
-          skippedDuplicate?: boolean;
-          notifications?: ReservationNotifications;
-        };
-        if (json.notifications) {
-          setReservations((prev) =>
-            prev.map((r) =>
-              r.id === id
-                ? { ...r, status, notifications: json.notifications }
-                : r
-            )
-          );
-          setServerReservations((prev) =>
-            prev.map((r) =>
-              r.id === id
-                ? { ...r, status, notifications: json.notifications }
-                : r
-            )
-          );
-        }
 
-        const statusWord = status === "confirmed" ? "potwierdzeniu" : "odmowie";
-        if (json.emailSent) {
-          setStatusFeedback({
-            type: "success",
-            message: `Zapisano status i wysłano e-mail z informacją o ${statusWord} do gościa (${targetItem?.name || id}).`,
-          });
-        } else if (json.notifications?.lastError) {
-          setStatusFeedback({
-            type: "warning",
-            message: `Status zapisany, ale wysyłka e-maila (${statusWord}) zgłosiła problem: ${json.notifications.lastError}`,
-          });
-        } else if (json.skippedDuplicate) {
-          setStatusFeedback({
-            type: "success",
-            message: `Status i e-mail dla tej rezerwacji były już wcześniej wysłane.`,
-          });
-        }
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          errJson?.error || `Błąd zapisu statusu (HTTP ${res.status})`
+        );
+      }
+
+      const json = (await res.json()) as {
+        emailSent?: boolean;
+        skippedDuplicate?: boolean;
+        notifications?: ReservationNotifications;
+      };
+      if (json.notifications) {
+        setReservations((prev) =>
+          prev.map((r) =>
+            r.id === id
+              ? { ...r, status, notifications: json.notifications }
+              : r
+          )
+        );
+      }
+
+      const statusWord = status === "confirmed" ? "potwierdzeniu" : "odmowie";
+      if (json.emailSent) {
+        setStatusFeedback({
+          type: "success",
+          message: `Zapisano status i wysłano e-mail z informacją o ${statusWord} do gościa (${targetItem?.name || id}).`,
+        });
+      } else if (json.notifications?.lastError) {
+        setStatusFeedback({
+          type: "warning",
+          message: `Status zapisany, ale wysyłka e-maila (${statusWord}) zgłosiła problem: ${json.notifications.lastError}`,
+        });
+      } else if (json.skippedDuplicate) {
+        setStatusFeedback({
+          type: "success",
+          message: `Status i e-mail dla tej rezerwacji były już wcześniej wysłane.`,
+        });
       }
     } catch (err) {
       console.error("API update status error:", err);
       setStatusFeedback({
         type: "warning",
         message:
-          "Nie udało się połączyć z API powiadomień podczas aktualizacji statusu.",
+          err instanceof Error
+            ? `Nie udało się zaktualizować statusu: ${err.message}`
+            : "Nie udało się połączyć z serwerem podczas aktualizacji statusu.",
       });
-    }
-
-    if (!apiSucceeded && !id.startsWith("local_")) {
-      try {
-        await updateDoc(doc(db, "reservations", id), { status });
-      } catch (err) {
-        console.warn("Firestore status update warning:", err);
-      }
+      void fetchServerReservations();
     }
   };
 
@@ -480,6 +451,18 @@ export default function AdminReservationsPage() {
             </Button>
           )}
 
+          <Button
+            variant="outline"
+            onClick={() => void handleManualRefresh()}
+            disabled={isRefreshing}
+            className="border-slate-700 text-slate-200 hover:bg-slate-800 gap-2"
+          >
+            <RefreshCw
+              className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
+            />
+            Odśwież
+          </Button>
+
           <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5">
             <CalendarIcon className="w-4 h-4 text-amber-400" />
             <Input
@@ -521,13 +504,13 @@ export default function AdminReservationsPage() {
         </div>
       )}
 
-      {/* Firebase warning */}
-      {firebaseError && (
+      {/* Server API warning */}
+      {apiError && (
         <div className="max-w-7xl mx-auto mb-6 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-2xl p-4 flex items-start gap-3 text-sm">
           <WifiOff className="w-5 h-5 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold mb-1">Połączenie z bazą niedostępne</p>
-            <p className="text-amber-400/70">{firebaseError}</p>
+            <p className="text-amber-400/70">{apiError}</p>
           </div>
         </div>
       )}
