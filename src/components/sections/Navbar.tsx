@@ -86,7 +86,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={openModal}
+            onClick={() => openModal("navbar_desktop")}
             className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[4px] bg-[var(--brand-primary)] px-4 py-2 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] cursor-pointer"
           >
             Zarezerwuj stolik
@@ -97,7 +97,7 @@ export default function Navbar() {
         <div className="flex items-center gap-1.5 lg:hidden shrink-0">
           <button
             type="button"
-            onClick={openModal}
+            onClick={() => openModal("navbar_mobile")}
             className="inline-flex items-center justify-center whitespace-nowrap rounded-[4px] bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] cursor-pointer"
           >
             Rezerwacja
@@ -155,7 +155,7 @@ export default function Navbar() {
                   type="button"
                   onClick={() => {
                     setOpen(false);
-                    openModal();
+                    openModal("navbar_drawer");
                   }}
                   className="inline-flex w-full items-center justify-center rounded-[4px] bg-[var(--brand-primary)] px-4 py-3 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] cursor-pointer"
                 >

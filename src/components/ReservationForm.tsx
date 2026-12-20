@@ -148,11 +148,32 @@ export function ReservationForm({
     return parseSlotMinutes(slot) < warsawMinutesNow + 30;
   };
 
-  const handleSelectDay = (day: ReservationDayOption) => {
+  const handleToggleCalendar = () => {
+    setShowCalendar((prev) => {
+      const next = !prev;
+      if (next) {
+        analytics.reservationCalendarOpened();
+      }
+      return next;
+    });
+  };
+
+  const handleSelectDay = (
+    day: ReservationDayOption,
+    picker: "quick" | "calendar" = "quick"
+  ) => {
     if (day.isClosed) return;
     setSelectedDay(day);
     setStep1Error(null);
+    analytics.reservationDaySelected(picker);
     const nextSlots = getReservationTimeSlotsForDay(day);
+    if (
+      day.isToday &&
+      nextSlots.length > 0 &&
+      nextSlots.every((slot) => parseSlotMinutes(slot) < warsawMinutesNow + 30)
+    ) {
+      analytics.reservationNoSlotsToday();
+    }
     if (
       selectedTime &&
       (!nextSlots.includes(selectedTime) ||
@@ -165,7 +186,7 @@ export function ReservationForm({
   const handleSelectCalendarDate = (isoDate: string) => {
     const option = buildReservationDayOption(isoDate, openingHours);
     if (option.isClosed) return;
-    handleSelectDay(option);
+    handleSelectDay(option, "calendar");
     setShowCalendar(false);
   };
 
@@ -242,14 +263,26 @@ export function ReservationForm({
   const handleGoToStep2 = () => {
     if (!selectedDay) {
       setStep1Error("Wybierz dzień rezerwacji.");
+      analytics.reservationStep1Error("missing_day");
       return;
     }
     if (!selectedTime) {
       setStep1Error("Wybierz godzinę wizyty.");
+      analytics.reservationStep1Error("missing_time");
       return;
     }
     setStep1Error(null);
+    analytics.reservationStep2Reached(guestTile);
     setStep(2);
+  };
+
+  const onInvalidSubmit = (
+    fieldErrors: Partial<Record<keyof Step2FormValues, unknown>>
+  ) => {
+    const invalidFields = Object.keys(fieldErrors);
+    if (invalidFields.length > 0) {
+      analytics.reservationValidationError(invalidFields);
+    }
   };
 
   const onSubmit = async (values: Step2FormValues) => {
@@ -262,6 +295,7 @@ export function ReservationForm({
     setSubmitError(null);
 
     const guestsLabel = formatGuestCount(guestTile);
+    analytics.reservationSubmitAttempt(guestsLabel);
 
     const docData = {
       name: values.name.trim(),
@@ -303,6 +337,7 @@ export function ReservationForm({
       });
     } catch (err) {
       console.error("Failed to create reservation via server API:", err);
+      analytics.reservationSubmitError();
       setSubmitError(
         `Nie udało się wysłać rezerwacji. Spróbuj ponownie za chwilę lub zadzwoń do nas: ${venuePhone}.`
       );
@@ -422,7 +457,10 @@ export function ReservationForm({
                   <button
                     key={tile}
                     type="button"
-                    onClick={() => setGuestTile(tile)}
+                    onClick={() => {
+                      setGuestTile(tile);
+                      analytics.reservationGuestsSelected(tile);
+                    }}
                     aria-pressed={isActive}
                     className={`h-10 rounded-[4px] border text-sm font-medium tabular-nums transition-colors cursor-pointer ${
                       isActive
@@ -445,7 +483,7 @@ export function ReservationForm({
               </p>
               <button
                 type="button"
-                onClick={() => setShowCalendar((prev) => !prev)}
+                onClick={handleToggleCalendar}
                 aria-expanded={showCalendar}
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--brand-primary)] underline underline-offset-4 decoration-[var(--brand-primary)]/40 hover:text-[var(--brand-primary-hover)] cursor-pointer"
               >
@@ -495,7 +533,7 @@ export function ReservationForm({
               {/* 7th tile: Other date / Custom date from calendar */}
               <button
                 type="button"
-                onClick={() => setShowCalendar((prev) => !prev)}
+                onClick={handleToggleCalendar}
                 aria-expanded={showCalendar}
                 aria-pressed={isSelectedCustomDate}
                 className={`flex flex-col items-center justify-center rounded-[4px] border px-1.5 py-2 text-center transition-colors cursor-pointer ${
@@ -665,6 +703,7 @@ export function ReservationForm({
                       onClick={() => {
                         setSelectedTime(slot);
                         setStep1Error(null);
+                        analytics.reservationTimeSelected();
                       }}
                       aria-pressed={isActive}
                       className={`h-9 rounded-[4px] border text-xs font-medium tabular-nums transition-colors ${
@@ -701,7 +740,11 @@ export function ReservationForm({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <form
+          onSubmit={handleSubmit(onSubmit, onInvalidSubmit)}
+          className="space-y-5"
+          noValidate
+        >
           {/* Compact summary bar */}
           <div className="flex items-center justify-between gap-3 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-sm text-[var(--text-ink)]">
             <span className="font-medium tabular-nums">
@@ -710,7 +753,10 @@ export function ReservationForm({
             </span>
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => {
+                analytics.reservationStep2Back();
+                setStep(1);
+              }}
               className="shrink-0 text-xs font-medium text-[var(--brand-primary)] underline underline-offset-4 hover:text-[var(--brand-primary-hover)] cursor-pointer"
             >
               Zmień

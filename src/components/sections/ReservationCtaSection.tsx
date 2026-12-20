@@ -74,7 +74,7 @@ export default function ReservationCtaSection({
             <div className="shrink-0">
               <button
                 type="button"
-                onClick={openModal}
+                onClick={() => openModal("cta_section")}
                 className="inline-flex items-center justify-center rounded-[4px] bg-[#FFFCF5] px-6 py-3 text-sm font-medium text-[var(--text-ink)] transition-colors hover:bg-[#F5EFE4] cursor-pointer"
               >
                 Zarezerwuj stolik

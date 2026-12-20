@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useReservationModal } from "@/components/ReservationModalContext";
 import { ReservationForm } from "@/components/ReservationForm";
-import { trackEvent } from "@/lib/analytics";
+import { analytics, type ReservationCloseMethod } from "@/lib/analytics";
 import type { OpeningHourSlot } from "@/lib/opening-hours";
 
 function ReservationModalDialog({
@@ -29,16 +29,20 @@ function ReservationModalDialog({
     []
   );
 
-  useEffect(() => {
-    try {
-      trackEvent("reservation_intent");
-    } catch (err) {
-      console.warn("Analytics error:", err);
-    }
+  const handleDismiss = useCallback(
+    (method: ReservationCloseMethod) => {
+      if (!isCompleted) {
+        analytics.reservationAbandoned(step, method);
+      }
+      closeModal();
+    },
+    [closeModal, isCompleted, step]
+  );
 
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        closeModal();
+        handleDismiss("escape");
       }
     };
 
@@ -50,7 +54,7 @@ function ReservationModalDialog({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [closeModal]);
+  }, [handleDismiss]);
 
   return (
     <div
@@ -62,7 +66,7 @@ function ReservationModalDialog({
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-[#1F191A]/45 backdrop-blur-[2px]"
-        onClick={closeModal}
+        onClick={() => handleDismiss("backdrop")}
         aria-hidden="true"
       />
 
@@ -101,7 +105,7 @@ function ReservationModalDialog({
 
           <button
             type="button"
-            onClick={closeModal}
+            onClick={() => handleDismiss("button_x")}
             aria-label="Zamknij"
             className="rounded-[4px] p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-ink)] cursor-pointer"
           >

@@ -7,7 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { analytics } from "@/lib/analytics";
+import { analytics, type ReservationSource } from "@/lib/analytics";
 import {
   DEFAULT_OPENING_HOURS,
   type OpeningHourSlot,
@@ -24,7 +24,7 @@ interface ContactSyncInfo {
 
 interface ReservationModalContextType {
   isOpen: boolean;
-  openModal: () => void;
+  openModal: (source?: ReservationSource) => void;
   closeModal: () => void;
   openingHours: OpeningHourSlot[];
   setOpeningHours: (hours: OpeningHourSlot[]) => void;
@@ -58,9 +58,9 @@ export function ReservationModalProvider({
     DEFAULT_VENUE_PHONE_CLEAN
   );
 
-  const openModal = useCallback(() => {
+  const openModal = useCallback((source: ReservationSource = "other") => {
     setIsOpen(true);
-    analytics.reservationIntent();
+    analytics.reservationIntent(source);
   }, []);
 
   const closeModal = useCallback(() => {
