@@ -19,7 +19,9 @@ import {
 } from "../src/lib/mail";
 import {
   expandOpeningHoursToWeek,
+  getOpeningStatus,
   getReservationTimeSlotsForDay,
+  getScheduleForDate,
 } from "../src/lib/opening-hours";
 import { mapGoogleOpeningHoursToSlots } from "../src/lib/google-reviews";
 
@@ -332,7 +334,57 @@ function testGoogleOpeningHoursMapping() {
   ]);
 
   assert.equal(mapGoogleOpeningHoursToSlots(null), null);
-  console.log("[PASS] Google Places opening hours mapping & grouping");
+
+  // Holiday scenario (Dec 22, 2026): Tue & Wed open, Thu 24 - Sun 27 closed in currentOpeningHours
+  const dec22 = new Date("2026-12-22T12:00:00Z");
+  const withHolidayOverrides = mapGoogleOpeningHoursToSlots(
+    {
+      periods: [
+        { open: { day: 0, hour: 12, minute: 0 }, close: { day: 0, hour: 20, minute: 0 } },
+        { open: { day: 2, hour: 12, minute: 0 }, close: { day: 2, hour: 20, minute: 0 } },
+        { open: { day: 3, hour: 12, minute: 0 }, close: { day: 3, hour: 20, minute: 0 } },
+        { open: { day: 4, hour: 12, minute: 0 }, close: { day: 4, hour: 20, minute: 0 } },
+        { open: { day: 5, hour: 12, minute: 0 }, close: { day: 5, hour: 21, minute: 0 } },
+        { open: { day: 6, hour: 12, minute: 0 }, close: { day: 6, hour: 21, minute: 0 } },
+      ],
+    },
+    {
+      periods: [
+        {
+          open: { day: 2, hour: 12, minute: 0, date: { year: 2026, month: 12, day: 22 } },
+          close: { day: 2, hour: 20, minute: 0, date: { year: 2026, month: 12, day: 22 } },
+        },
+        {
+          open: { day: 3, hour: 12, minute: 0, date: { year: 2026, month: 12, day: 23 } },
+          close: { day: 3, hour: 20, minute: 0, date: { year: 2026, month: 12, day: 23 } },
+        },
+      ],
+    },
+    dec22
+  );
+
+  const holidayWeek = expandOpeningHoursToWeek(withHolidayOverrides, dec22);
+  assert.equal(holidayWeek.find((d) => d.dayIndex === 2)!.closed, false);
+  assert.equal(holidayWeek.find((d) => d.dayIndex === 3)!.closed, false);
+  assert.equal(holidayWeek.find((d) => d.dayIndex === 4)!.closed, true);
+  assert.equal(holidayWeek.find((d) => d.dayIndex === 4)!.isSpecialHours, true);
+  assert.equal(holidayWeek.find((d) => d.dayIndex === 5)!.closed, true);
+  assert.equal(holidayWeek.find((d) => d.dayIndex === 6)!.closed, true);
+  assert.equal(holidayWeek.find((d) => d.dayIndex === 0)!.closed, true);
+
+  // Specific date check: Dec 24 is closed, but Dec 31 (next week) remains open per regular schedule
+  assert.equal(getScheduleForDate("2026-12-24", withHolidayOverrides).closed, true);
+  assert.equal(getScheduleForDate("2026-12-31", withHolidayOverrides).closed, false);
+
+  // Status on Wed Dec 23 evening (20:30 CET = 19:30Z) skips closed Thu-Mon and points to Tuesday
+  const statusAfterWed = getOpeningStatus(
+    withHolidayOverrides,
+    new Date("2026-12-23T19:30:00Z")
+  );
+  assert.equal(statusAfterWed.isOpen, false);
+  assert.equal(statusAfterWed.label, "Otwieramy we wtorek o 12:00");
+
+  console.log("[PASS] Google Places opening hours mapping, grouping & holiday overrides");
 }
 
 async function main() {

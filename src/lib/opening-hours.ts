@@ -1,6 +1,8 @@
 export interface OpeningHourSlot {
   days: string;
   hours: string;
+  /** Optional YYYY-MM-DD override (e.g. holiday / special hours from Google Places currentOpeningHours) */
+  date?: string;
 }
 
 export interface DaySchedule {
@@ -15,6 +17,8 @@ export interface DaySchedule {
   openLabel?: string;
   closeLabel?: string;
   hoursLabel: string;
+  /** True when this day's hours come from a specific-date holiday/special override */
+  isSpecialHours?: boolean;
 }
 
 export interface OpeningStatus {
@@ -233,15 +237,29 @@ function parseHoursRange(hoursText: string): {
   };
 }
 
+function buildDateOverrideMap(
+  slots?: OpeningHourSlot[] | null
+): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!slots) return map;
+  for (const slot of slots) {
+    if (slot?.date && /^\d{4}-\d{2}-\d{2}$/.test(slot.date)) {
+      map.set(slot.date, slot.hours || "");
+    }
+  }
+  return map;
+}
+
 /**
- * Expands Sanity openingHours entries (including ranges like "Wtorek – Czwartek")
- * into a 7-day Monday-to-Sunday schedule.
+ * Expands regular openingHours entries (ignoring date-specific overrides)
+ * into a 7-day Monday-to-Sunday base schedule.
  */
-export function expandOpeningHoursToWeek(
+function expandRegularOpeningHoursToWeek(
   slots?: OpeningHourSlot[] | null
 ): DaySchedule[] {
+  const regularSlots = slots?.filter((s) => s && !s.date) ?? [];
   const source =
-    slots && slots.length > 0 ? slots : DEFAULT_OPENING_HOURS;
+    regularSlots.length > 0 ? regularSlots : DEFAULT_OPENING_HOURS;
 
   const schedule: DaySchedule[] = WEEKDAY_META.map((meta) => ({
     dayIndex: meta.dayIndex,
@@ -291,6 +309,83 @@ export function expandOpeningHoursToWeek(
   }
 
   return schedule;
+}
+
+/**
+ * Expands openingHours entries into a 7-day Monday-to-Sunday schedule for the
+ * current 7-day window (overlaying any specific-date holiday overrides from today..today+6).
+ */
+export function expandOpeningHoursToWeek(
+  slots?: OpeningHourSlot[] | null,
+  now: Date = new Date()
+): DaySchedule[] {
+  const schedule = expandRegularOpeningHoursToWeek(slots);
+  const overrides = buildDateOverrideMap(slots);
+  if (overrides.size === 0) return schedule;
+
+  const warsaw = getWarsawNow(now);
+  const baseUtcNoon = Date.UTC(warsaw.year, warsaw.month - 1, warsaw.day, 12, 0, 0);
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(baseUtcNoon + i * 86_400_000);
+    const isoDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(
+      2,
+      "0"
+    )}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    const overrideHours = overrides.get(isoDate);
+    if (overrideHours === undefined) continue;
+
+    const dayIndex = d.getUTCDay();
+    const pos = schedule.findIndex((item) => item.dayIndex === dayIndex);
+    if (pos >= 0) {
+      const parsed = parseHoursRange(overrideHours);
+      schedule[pos] = {
+        ...schedule[pos],
+        closed: parsed.closed,
+        openMinutes: parsed.openMinutes,
+        closeMinutes: parsed.closeMinutes,
+        openLabel: parsed.openLabel,
+        closeLabel: parsed.closeLabel,
+        hoursLabel: parsed.hoursLabel,
+        isSpecialHours: true,
+      };
+    }
+  }
+
+  return schedule;
+}
+
+/**
+ * Resolves the schedule for a specific calendar date (YYYY-MM-DD),
+ * applying any date-specific holiday override if present, or regular weekly hours otherwise.
+ */
+export function getScheduleForDate(
+  isoDate: string,
+  slots?: OpeningHourSlot[] | null
+): DaySchedule {
+  const regularWeek = expandRegularOpeningHoursToWeek(slots);
+  const parts = isoDate.split("-").map(Number);
+  const d = new Date(Date.UTC(parts[0] || 2026, (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0));
+  const dayIndex = d.getUTCDay();
+  const base = regularWeek.find((item) => item.dayIndex === dayIndex) ?? regularWeek[0];
+
+  const overrides = buildDateOverrideMap(slots);
+  const overrideHours = overrides.get(isoDate);
+  if (overrideHours === undefined) {
+    return base;
+  }
+
+  const parsed = parseHoursRange(overrideHours);
+  return {
+    ...base,
+    closed: parsed.closed,
+    openMinutes: parsed.openMinutes,
+    closeMinutes: parsed.closeMinutes,
+    openLabel: parsed.openLabel,
+    closeLabel: parsed.closeLabel,
+    hoursLabel: parsed.hoursLabel,
+    isSpecialHours: true,
+  };
 }
 
 export function getClosedWeekdays(
@@ -344,10 +439,8 @@ export function getOpeningStatus(
   slots?: OpeningHourSlot[] | null,
   now: Date = new Date()
 ): OpeningStatus {
-  const week = expandOpeningHoursToWeek(slots);
   const warsaw = getWarsawNow(now);
-  const todayPos = week.findIndex((d) => d.dayIndex === warsaw.dayIndex);
-  const today = todayPos >= 0 ? week[todayPos] : week[0];
+  const today = getScheduleForDate(warsaw.isoDate, slots);
 
   if (
     !today.closed &&
@@ -377,8 +470,14 @@ export function getOpeningStatus(
     };
   }
 
-  for (let offset = 1; offset <= 7; offset++) {
-    const nextDay = week[(todayPos + offset) % 7];
+  const baseUtcNoon = Date.UTC(warsaw.year, warsaw.month - 1, warsaw.day, 12, 0, 0);
+  for (let offset = 1; offset <= 14; offset++) {
+    const d = new Date(baseUtcNoon + offset * 86_400_000);
+    const nextIso = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(
+      2,
+      "0"
+    )}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    const nextDay = getScheduleForDate(nextIso, slots);
     if (!nextDay.closed && nextDay.openLabel) {
       return {
         isOpen: false,
@@ -429,21 +528,21 @@ export function buildReservationDayOption(
   slots?: OpeningHourSlot[] | null,
   now: Date = new Date()
 ): ReservationDayOption {
-  const week = expandOpeningHoursToWeek(slots);
   const warsaw = getWarsawNow(now);
   const parts = isoDate.split("-").map(Number);
   const year = parts[0] || warsaw.year;
   const month = parts[1] || warsaw.month;
   const dayNum = parts[2] || warsaw.day;
 
-  const d = new Date(Date.UTC(year, month - 1, dayNum, 12, 0, 0));
-  const dayIndex = d.getUTCDay();
-  const schedule = week.find((item) => item.dayIndex === dayIndex) ?? week[0];
+  const normalizedIso = `${year}-${String(month).padStart(2, "0")}-${String(
+    dayNum
+  ).padStart(2, "0")}`;
+  const schedule = getScheduleForDate(normalizedIso, slots);
   const isSameYear = year === warsaw.year;
 
   return {
-    isoDate: `${year}-${String(month).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`,
-    dayIndex,
+    isoDate: normalizedIso,
+    dayIndex: schedule.dayIndex,
     weekdayShort: schedule.shortName,
     dayNum,
     monthShort: MONTHS_SHORT[month - 1],
@@ -451,7 +550,7 @@ export function buildReservationDayOption(
       ? `${dayNum} ${MONTHS_GENITIVE[month - 1]}`
       : `${dayNum} ${MONTHS_GENITIVE[month - 1]} ${year}`,
     isClosed: schedule.closed,
-    isToday: isoDate === warsaw.isoDate,
+    isToday: normalizedIso === warsaw.isoDate,
     openMinutes: schedule.openMinutes,
     closeMinutes: schedule.closeMinutes,
     hoursLabel: schedule.hoursLabel,
@@ -467,7 +566,6 @@ export function getNextWarsawDays(
   slots?: OpeningHourSlot[] | null,
   now: Date = new Date()
 ): ReservationDayOption[] {
-  const week = expandOpeningHoursToWeek(slots);
   const warsaw = getWarsawNow(now);
   const baseUtcNoon = Date.UTC(warsaw.year, warsaw.month - 1, warsaw.day, 12, 0, 0);
   const out: ReservationDayOption[] = [];
@@ -477,13 +575,15 @@ export function getNextWarsawDays(
     const year = d.getUTCFullYear();
     const month = d.getUTCMonth() + 1;
     const dayNum = d.getUTCDate();
-    const dayIndex = d.getUTCDay();
-    const schedule = week.find((item) => item.dayIndex === dayIndex) ?? week[0];
+    const isoDate = `${year}-${String(month).padStart(2, "0")}-${String(
+      dayNum
+    ).padStart(2, "0")}`;
+    const schedule = getScheduleForDate(isoDate, slots);
     const isSameYear = year === warsaw.year;
 
     out.push({
-      isoDate: `${year}-${String(month).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`,
-      dayIndex,
+      isoDate,
+      dayIndex: schedule.dayIndex,
       weekdayShort: schedule.shortName,
       dayNum,
       monthShort: MONTHS_SHORT[month - 1],

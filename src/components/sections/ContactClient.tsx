@@ -146,6 +146,11 @@ export default function ContactClient({
                           (dziś)
                         </span>
                       )}
+                      {day.isSpecialHours && (
+                        <span className="ml-1.5 text-[11px] font-normal text-[var(--brand-primary)]">
+                          (zmienione)
+                        </span>
+                      )}
                     </dt>
                     <dd
                       className={`tabular-nums text-right ${

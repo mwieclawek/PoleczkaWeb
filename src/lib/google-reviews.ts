@@ -1,5 +1,5 @@
 import type { SiteSettingsData } from "@/components/sections/FooterClient";
-import type { OpeningHourSlot } from "@/lib/opening-hours";
+import { getWarsawNow, type OpeningHourSlot } from "@/lib/opening-hours";
 
 export interface GoogleReviewItem {
   authorName: string;
@@ -25,10 +25,18 @@ interface PlacesNewReview {
   relativePublishTimeDescription?: string;
 }
 
+export interface PlacesNewDate {
+  year?: number;
+  month?: number;
+  day?: number;
+}
+
 export interface PlacesNewOpeningPoint {
   day?: number;
   hour?: number;
   minute?: number;
+  date?: PlacesNewDate;
+  truncated?: boolean;
 }
 
 export interface PlacesNewOpeningPeriod {
@@ -39,6 +47,7 @@ export interface PlacesNewOpeningPeriod {
 export interface PlacesNewOpeningHours {
   periods?: PlacesNewOpeningPeriod[];
   weekdayDescriptions?: string[];
+  specialDays?: Array<{ date?: PlacesNewDate }>;
 }
 
 interface PlacesNewResponse {
@@ -47,6 +56,7 @@ interface PlacesNewResponse {
   googleMapsUri?: string;
   reviews?: PlacesNewReview[];
   regularOpeningHours?: PlacesNewOpeningHours;
+  currentOpeningHours?: PlacesNewOpeningHours;
 }
 
 export const DEFAULT_GOOGLE_MAPS_URL =
@@ -76,18 +86,123 @@ function formatTimePoint(hour?: number, minute?: number): string {
   )}`;
 }
 
+function formatPlacesDate(date?: PlacesNewDate): string | null {
+  if (
+    typeof date?.year !== "number" ||
+    typeof date?.month !== "number" ||
+    typeof date?.day !== "number"
+  ) {
+    return null;
+  }
+  return `${date.year}-${String(date.month).padStart(2, "0")}-${String(
+    date.day
+  ).padStart(2, "0")}`;
+}
+
+function getWeekdayNameByIndex(dayIndex: number): string {
+  return (
+    MON_TO_SUN_DAYS.find((d) => d.dayIndex === dayIndex)?.name ?? "Poniedziałek"
+  );
+}
+
 /**
- * Maps Google Places API (New) `regularOpeningHours` into grouped Polish
- * `OpeningHourSlot[]` entries (Monday-to-Sunday order).
+ * Extracts specific-date overrides (e.g. holiday closures or shortened hours)
+ * by comparing `currentOpeningHours` (next 7 days) against `regularOpeningHours`.
+ */
+function extractCurrentDateOverrides(
+  regularHoursByDay: Map<number, string>,
+  currentOpeningHours?: PlacesNewOpeningHours | null,
+  now: Date = new Date()
+): OpeningHourSlot[] {
+  if (!currentOpeningHours) return [];
+
+  const periods = Array.isArray(currentOpeningHours.periods)
+    ? currentOpeningHours.periods
+    : [];
+  const descriptions = Array.isArray(currentOpeningHours.weekdayDescriptions)
+    ? currentOpeningHours.weekdayDescriptions
+    : [];
+
+  // Must have either periods or weekdayDescriptions to trust that a missing day is truly closed
+  if (periods.length === 0 && descriptions.length === 0) {
+    return [];
+  }
+
+  const rangesByIsoDate = new Map<string, string[]>();
+  const rangesByDayFallback = new Map<number, string[]>();
+  let hasExplicitDates = false;
+
+  for (const period of periods) {
+    const openLabel = formatTimePoint(period.open?.hour, period.open?.minute);
+    const closeLabel = period.close
+      ? formatTimePoint(period.close.hour, period.close.minute)
+      : "24:00";
+    const range = `${openLabel} – ${closeLabel}`;
+
+    const isoDate = formatPlacesDate(period.open?.date);
+    if (isoDate) {
+      hasExplicitDates = true;
+      const existing = rangesByIsoDate.get(isoDate) ?? [];
+      existing.push(range);
+      rangesByIsoDate.set(isoDate, existing);
+    } else if (typeof period.open?.day === "number") {
+      const existing = rangesByDayFallback.get(period.open.day) ?? [];
+      existing.push(range);
+      rangesByDayFallback.set(period.open.day, existing);
+    }
+  }
+
+  const warsaw = getWarsawNow(now);
+  const baseUtcNoon = Date.UTC(warsaw.year, warsaw.month - 1, warsaw.day, 12, 0, 0);
+  const overrides: OpeningHourSlot[] = [];
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(baseUtcNoon + i * 86_400_000);
+    const isoDate = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(
+      2,
+      "0"
+    )}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    const dayIndex = d.getUTCDay();
+
+    const currentRanges = hasExplicitDates
+      ? rangesByIsoDate.get(isoDate)
+      : periods.length > 0
+      ? rangesByDayFallback.get(dayIndex)
+      : undefined;
+
+    const currentHours =
+      currentRanges && currentRanges.length > 0
+        ? currentRanges.join(", ")
+        : "Nieczynne";
+    const regularHours = regularHoursByDay.get(dayIndex) ?? "Nieczynne";
+
+    if (currentHours !== regularHours) {
+      overrides.push({
+        days: getWeekdayNameByIndex(dayIndex),
+        hours: currentHours,
+        date: isoDate,
+      });
+    }
+  }
+
+  return overrides;
+}
+
+/**
+ * Maps Google Places API (New) `regularOpeningHours` (and optional `currentOpeningHours`
+ * for holiday / special-day overrides) into grouped Polish `OpeningHourSlot[]` entries.
  */
 export function mapGoogleOpeningHoursToSlots(
-  openingHours?: PlacesNewOpeningHours | null
+  openingHours?: PlacesNewOpeningHours | null,
+  currentOpeningHours?: PlacesNewOpeningHours | null,
+  now: Date = new Date()
 ): OpeningHourSlot[] | null {
-  if (!openingHours) return null;
+  if (!openingHours && !currentOpeningHours) return null;
 
-  const periods = Array.isArray(openingHours.periods)
-    ? openingHours.periods
-    : [];
+  const baseSource = openingHours ?? currentOpeningHours;
+  if (!baseSource) return null;
+
+  const periods = Array.isArray(baseSource.periods) ? baseSource.periods : [];
 
   if (periods.length > 0) {
     // Handle 24/7 venue (single period: open day 0, 00:00 without close)
@@ -120,12 +235,12 @@ export function mapGoogleOpeningHoursToSlots(
 
     if (rangesByDay.size === 0) return null;
 
+    const regularHoursByDay = new Map<number, string>();
     const dailyEntries = MON_TO_SUN_DAYS.map(({ dayIndex, name }) => {
       const ranges = rangesByDay.get(dayIndex);
-      return {
-        name,
-        hours: ranges && ranges.length > 0 ? ranges.join(", ") : "Nieczynne",
-      };
+      const hours = ranges && ranges.length > 0 ? ranges.join(", ") : "Nieczynne";
+      regularHoursByDay.set(dayIndex, hours);
+      return { name, hours };
     });
 
     // Group consecutive days with identical hours into clean ranges
@@ -154,12 +269,17 @@ export function mapGoogleOpeningHoursToSlots(
       i = j + 1;
     }
 
-    return grouped;
+    const dateOverrides =
+      openingHours && currentOpeningHours
+        ? extractCurrentDateOverrides(regularHoursByDay, currentOpeningHours, now)
+        : [];
+
+    return [...grouped, ...dateOverrides];
   }
 
   // Fallback to weekdayDescriptions (e.g. "poniedziałek: Zamknięte")
-  const descriptions = Array.isArray(openingHours.weekdayDescriptions)
-    ? openingHours.weekdayDescriptions
+  const descriptions = Array.isArray(baseSource.weekdayDescriptions)
+    ? baseSource.weekdayDescriptions
     : [];
 
   if (descriptions.length > 0) {
@@ -190,7 +310,7 @@ export function mapGoogleOpeningHoursToSlots(
 
 /**
  * Shared server-cached fetch to Google Places API (New).
- * Uses a single FieldMask for both reviews and regularOpeningHours (12h cache = 2 calls/day).
+ * Uses a single FieldMask for reviews, regularOpeningHours, and currentOpeningHours (12h cache = 2 calls/day).
  */
 async function fetchGooglePlaceDetails(): Promise<PlacesNewResponse | null> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY?.trim();
@@ -210,7 +330,7 @@ async function fetchGooglePlaceDetails(): Promise<PlacesNewResponse | null> {
       headers: {
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask":
-          "rating,userRatingCount,reviews,googleMapsUri,regularOpeningHours",
+          "rating,userRatingCount,reviews,googleMapsUri,regularOpeningHours,currentOpeningHours",
       },
       next: { revalidate: GOOGLE_PLACES_REVALIDATE_SECONDS },
     });
@@ -233,15 +353,20 @@ async function fetchGooglePlaceDetails(): Promise<PlacesNewResponse | null> {
 }
 
 /**
- * Fetches live weekly opening hours from Google Places API (New),
- * cached for 12 hours and shared with `getGoogleReviews()`.
+ * Fetches live opening hours (regular weekly schedule + current 7-day holiday overrides)
+ * from Google Places API (New), cached for 12 hours and shared with `getGoogleReviews()`.
  */
 export async function getGoogleOpeningHours(): Promise<
   OpeningHourSlot[] | null
 > {
   const payload = await fetchGooglePlaceDetails();
-  if (!payload?.regularOpeningHours) return null;
-  return mapGoogleOpeningHoursToSlots(payload.regularOpeningHours);
+  if (!payload?.regularOpeningHours && !payload?.currentOpeningHours) {
+    return null;
+  }
+  return mapGoogleOpeningHoursToSlots(
+    payload.regularOpeningHours,
+    payload.currentOpeningHours
+  );
 }
 
 /**

@@ -11,6 +11,7 @@ import {
   formatPolishMonthYear,
   getNextWarsawDays,
   getReservationTimeSlotsForDay,
+  getScheduleForDate,
   getWarsawNow,
   type OpeningHourSlot,
   type ReservationDayOption,
@@ -221,12 +222,7 @@ export function ReservationForm({
         2,
         "0"
       )}-${String(d).padStart(2, "0")}`;
-      const dayIndex = new Date(
-        Date.UTC(calYear, calMonth0, d, 12, 0, 0)
-      ).getUTCDay();
-      const schedule =
-        weekSchedule.find((item) => item.dayIndex === dayIndex) ??
-        weekSchedule[0];
+      const schedule = getScheduleForDate(isoDate, openingHours);
 
       cells.push({
         isoDate,
@@ -238,7 +234,7 @@ export function ReservationForm({
     }
 
     return cells;
-  }, [calYear, calMonth0, weekSchedule, warsawNow.isoDate]);
+  }, [calYear, calMonth0, openingHours, warsawNow.isoDate]);
 
   const handlePrevMonth = () => {
     if (monthOffset <= 0) return;
