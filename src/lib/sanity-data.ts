@@ -1,4 +1,5 @@
 import { client } from "@/sanity/client";
+import { getGoogleOpeningHours } from "@/lib/google-reviews";
 import type { HeroData } from "@/components/sections/HeroClient";
 import type { AboutData } from "@/components/sections/AboutClient";
 import type { MenuSectionData } from "@/components/sections/MenuSectionClient";
@@ -91,29 +92,41 @@ export async function getMenuData(): Promise<MenuSectionData | null> {
 }
 
 export async function getContactData(): Promise<ContactData | null> {
-  return client
-    .fetch<ContactData | null>(
-      `*[_type == "contact"] | order(_updatedAt desc)[0]{
-        tagline,
-        title,
-        subtitle,
-        addressLabel,
-        locationNote,
-        googleMapsUrl,
-        phone,
-        phoneClean,
-        email,
-        openingHours[]{
-          _key,
-          days,
-          hours
-        },
-        footerNote
-      }`,
-      {},
-      { next: { revalidate: 60 } }
-    )
-    .catch(() => null);
+  const [sanityContact, googleOpeningHours] = await Promise.all([
+    client
+      .fetch<ContactData | null>(
+        `*[_type == "contact"] | order(_updatedAt desc)[0]{
+          tagline,
+          title,
+          subtitle,
+          addressLabel,
+          locationNote,
+          googleMapsUrl,
+          phone,
+          phoneClean,
+          email,
+          openingHours[]{
+            _key,
+            days,
+            hours
+          },
+          footerNote
+        }`,
+        {},
+        { next: { revalidate: 60 } }
+      )
+      .catch(() => null),
+    getGoogleOpeningHours(),
+  ]);
+
+  if (googleOpeningHours && googleOpeningHours.length > 0) {
+    return {
+      ...(sanityContact ?? {}),
+      openingHours: googleOpeningHours,
+    };
+  }
+
+  return sanityContact;
 }
 
 export async function getSiteSettingsData(): Promise<SiteSettingsData | null> {

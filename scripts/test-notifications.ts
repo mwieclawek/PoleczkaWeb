@@ -17,7 +17,11 @@ import {
   buildReservationEmailContent,
   isValidEmail,
 } from "../src/lib/mail";
-import { getReservationTimeSlotsForDay } from "../src/lib/opening-hours";
+import {
+  expandOpeningHoursToWeek,
+  getReservationTimeSlotsForDay,
+} from "../src/lib/opening-hours";
+import { mapGoogleOpeningHoursToSlots } from "../src/lib/google-reviews";
 
 function testRfc1738EncodingAndQuerySort() {
   assert.equal(
@@ -290,6 +294,47 @@ async function testSmsDryRunAndFlag() {
   console.log("[PASS] SMS_ENABLED flag and dry-run dispatch");
 }
 
+function testGoogleOpeningHoursMapping() {
+  const mapped = mapGoogleOpeningHoursToSlots({
+    periods: [
+      { open: { day: 0, hour: 12, minute: 0 }, close: { day: 0, hour: 20, minute: 0 } },
+      { open: { day: 2, hour: 12, minute: 0 }, close: { day: 2, hour: 20, minute: 0 } },
+      { open: { day: 3, hour: 12, minute: 0 }, close: { day: 3, hour: 20, minute: 0 } },
+      { open: { day: 4, hour: 12, minute: 0 }, close: { day: 4, hour: 20, minute: 0 } },
+      { open: { day: 5, hour: 12, minute: 0 }, close: { day: 5, hour: 21, minute: 0 } },
+      { open: { day: 6, hour: 12, minute: 0 }, close: { day: 6, hour: 21, minute: 0 } },
+    ],
+  });
+
+  assert.deepEqual(mapped, [
+    { days: "Poniedziałek", hours: "Nieczynne" },
+    { days: "Wtorek – Czwartek", hours: "12:00 – 20:00" },
+    { days: "Piątek – Sobota", hours: "12:00 – 21:00" },
+    { days: "Niedziela", hours: "12:00 – 20:00" },
+  ]);
+
+  const week = expandOpeningHoursToWeek(mapped);
+  const monday = week.find((d) => d.dayIndex === 1)!;
+  const friday = week.find((d) => d.dayIndex === 5)!;
+  assert.equal(monday.closed, true);
+  assert.equal(friday.closed, false);
+  assert.equal(friday.closeLabel, "21:00");
+
+  const fallbackMapped = mapGoogleOpeningHoursToSlots({
+    weekdayDescriptions: [
+      "poniedziałek: Zamknięte",
+      "wtorek: 12:00–20:00",
+    ],
+  });
+  assert.deepEqual(fallbackMapped, [
+    { days: "Poniedziałek", hours: "Nieczynne" },
+    { days: "Wtorek", hours: "12:00 – 20:00" },
+  ]);
+
+  assert.equal(mapGoogleOpeningHoursToSlots(null), null);
+  console.log("[PASS] Google Places opening hours mapping & grouping");
+}
+
 async function main() {
   testRfc1738EncodingAndQuerySort();
   testZadarmaSignature();
@@ -297,6 +342,7 @@ async function main() {
   testPolishTransliterationAndSmsLength();
   testEmailTemplatesAndValidation();
   testReservationSlotsFromOpeningHours();
+  testGoogleOpeningHoursMapping();
   await testSmsDryRunAndFlag();
   console.log("\nAll notification checks passed!");
 }
