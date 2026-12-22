@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     "Wigilie firmowe i spotkania świąteczne Wrocław - Oferta Wigilijna 2026 | Bistro Poleczka",
   description:
     "Zorganizuj spotkanie wigilijne lub wigilię firmową we Wrocławiu (Śródmieście / Ołbin, ul. Jaracza 77B). Dwa pakiety menu (160 zł i 200 zł/os.), tradycyjne potrawy i możliwość wynajmu na wyłączność.",
+  // Ukryte z indeksowania poza sezonem świątecznym - usuń przed kolejnym rokiem:
+  robots: {
+    index: false,
+    follow: false,
+  },
   alternates: {
     canonical: "https://bistropoleczka.pl/oferta-wigilijna",
   },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/sections/Navbar";
 import Footer from "@/components/sections/Footer";
-import GarmazerkaSwiatecznaClient from "@/components/sections/GarmazerkaSwiatecznaClient";
+import OfertaOkolicznosciowaClient from "@/components/sections/OfertaOkolicznosciowaClient";
 import { OpeningHoursSync } from "@/components/ReservationModalContext";
 import { getContactData } from "@/lib/sanity-data";
 
@@ -9,25 +9,25 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title:
-    "Garmażerka Wigilijna 2026 Wrocław - Oferta na wynos | Bistro Poleczka",
+    "Oferta Okolicznościowa 2026/2027 Wrocław - Przyjęcia, Chrzciny, Komunie | Bistro Poleczka",
   description:
-    "Zamów domową garmażerkę wigilijną z Bistro Poleczka we Wrocławiu (ul. Jaracza 77B). Barszcz, gołąbki, krokiety, mięsa pieczone, pasztet, sałatki i śledzie. Zamów do 17.12, odbierz 23.12 do 18:00.",
+    "Zorganizuj przyjęcie okolicznościowe we Wrocławiu (ul. Jaracza 77B, Śródmieście / Ołbin). Trzy pakiety menu: Opcja A (170 zł), Opcja B (190 zł) i Opcja C (210 zł/os.) z domową kuchnią polską.",
   alternates: {
-    canonical: "https://bistropoleczka.pl/garmazerka-swiateczna",
+    canonical: "https://bistropoleczka.pl/oferta-okolicznosciowa",
   },
   openGraph: {
     title:
-      "Garmażerka Wigilijna 2026 Wrocław - Oferta na wynos | Bistro Poleczka",
+      "Oferta Okolicznościowa 2026/2027 Wrocław - Przyjęcia, Chrzciny, Komunie | Bistro Poleczka",
     description:
-      "Domowa garmażerka wigilijna i potrawy świąteczne na wynos we Wrocławiu (ul. Jaracza 77B). Zamów do 17.12, odbierz 23.12 do godziny 18:00.",
-    url: "https://bistropoleczka.pl/garmazerka-swiateczna",
+      "Przyjęcia rodzinne i firmowe w Bistro Poleczka we Wrocławiu (ul. Jaracza 77B). Pakiety 170 zł, 190 zł i 210 zł/os. Sprawdź pełne menu okolicznościowe.",
+    url: "https://bistropoleczka.pl/oferta-okolicznosciowa",
     siteName: "Bistro Poleczka",
     locale: "pl_PL",
     type: "website",
   },
 };
 
-export default async function GarmazerkaSwiatecznaPage() {
+export default async function OfertaOkolicznosciowaPage() {
   const contactData = await getContactData();
 
   return (
@@ -39,7 +39,7 @@ export default async function GarmazerkaSwiatecznaPage() {
       />
       <Navbar />
       <main className="flex-1">
-        <GarmazerkaSwiatecznaClient />
+        <OfertaOkolicznosciowaClient />
       </main>
       <Footer />
     </div>

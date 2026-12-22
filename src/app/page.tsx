@@ -4,6 +4,7 @@ import FeaturedDishes from "@/components/sections/FeaturedDishes";
 import MenuSectionClient from "@/components/sections/MenuSectionClient";
 import AboutClient from "@/components/sections/AboutClient";
 import ReviewsSection from "@/components/sections/ReviewsSection";
+import WinterMenuTeaser from "@/components/sections/WinterMenuTeaser";
 import SeasonalOffersSection from "@/components/sections/SeasonalOffersSection";
 import ReservationCtaSection from "@/components/sections/ReservationCtaSection";
 import ContactClient from "@/components/sections/ContactClient";
@@ -51,6 +52,7 @@ export default async function Home() {
           menuData={menuData}
           googleReviews={googleReviews}
         />
+        <WinterMenuTeaser />
         <SeasonalOffersSection />
         <FeaturedDishes menuData={menuData} />
         <MenuSectionClient initialData={menuData} />

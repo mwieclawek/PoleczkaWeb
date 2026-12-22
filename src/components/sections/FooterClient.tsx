@@ -43,8 +43,9 @@ export const defaultSiteSettings: Required<
 const footerLinks = [
   { label: "Menu", href: "/#menu" },
   { label: "O nas", href: "/#about" },
-  { label: "Oferta wigilijna", href: "/oferta-wigilijna" },
-  { label: "Garmażerka wigilijna", href: "/garmazerka-swiateczna" },
+  // Ukryte poza sezonem świątecznym - gotowe na kolejny rok:
+  // { label: "Oferta wigilijna", href: "/oferta-wigilijna" },
+  { label: "Oferta okolicznościowa", href: "/oferta-okolicznosciowa" },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
   { label: "Polityka prywatności", href: "/polityka-prywatnosci" },

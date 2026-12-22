@@ -11,14 +11,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1.0,
     },
+    // Ukryte poza sezonem świątecznym - gotowe na kolejny rok:
+    // {
+    //   url: `${baseUrl}/oferta-wigilijna`,
+    //   lastModified,
+    //   changeFrequency: "monthly",
+    //   priority: 0.9,
+    // },
     {
-      url: `${baseUrl}/oferta-wigilijna`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/garmazerka-swiateczna`,
+      url: `${baseUrl}/oferta-okolicznosciowa`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.9,

@@ -5,7 +5,6 @@ import "./globals.css";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ReservationModalProvider } from "@/components/ReservationModalContext";
 import { ReservationModal } from "@/components/ReservationModal";
-import { ChristmasCateringBanner } from "@/components/ChristmasCateringBanner";
 import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { CookieBanner } from "@/components/CookieBanner";
 
@@ -156,7 +155,6 @@ export default function RootLayout({
         <ReservationModalProvider>
           {children}
           <ReservationModal />
-          <ChristmasCateringBanner />
         </ReservationModalProvider>
 
         {/* Google Analytics 4 */}

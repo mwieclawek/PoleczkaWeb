@@ -1,7 +1,40 @@
 import React from "react";
 import Link from "next/link";
 
-const SEASONAL_VARIANTS = [
+/**
+ * Zmień na `true` przed kolejnym sezonem świątecznym, aby ponownie wyświetlić
+ * ofertę wigilijną obok przyjęć okolicznościowych.
+ */
+const SHOW_WIGILIA_OFFER = false;
+
+const OKOLICZNOSCIOWE_VARIANTS = [
+  {
+    name: "Opcja A",
+    details:
+      "Zupa w wazie, danie główne na talerzach, 3 dodatki w miskach, deser, napoje · 2,5–3,5 h",
+    price: "170 zł / os.",
+    href: "/oferta-okolicznosciowa",
+    linkLabel: "Zobacz szczegóły",
+  },
+  {
+    name: "Opcja B",
+    details:
+      "Przystawka, zupa, 2 dania mięsne, dodatki skrobiowe i w miskach, ciasta, napoje · 3–4 h",
+    price: "190 zł / os.",
+    href: "/oferta-okolicznosciowa",
+    linkLabel: "Zobacz szczegóły",
+  },
+  {
+    name: "Opcja C",
+    details:
+      "Pełne przyjęcie z finger food, zakąskami, 2 daniami mięsnymi, ciastem i napojami · 4–5 h",
+    price: "210 zł / os.",
+    href: "/oferta-okolicznosciowa",
+    linkLabel: "Zobacz szczegóły",
+  },
+];
+
+const WIGILIA_VARIANTS = [
   {
     name: "Spotkanie Wigilijne",
     details:
@@ -18,17 +51,13 @@ const SEASONAL_VARIANTS = [
     href: "/oferta-wigilijna",
     linkLabel: "Oferta wigilijna",
   },
-  {
-    name: "Garmażerka wigilijna na wynos",
-    details:
-      "Barszcz wege, gołąbki, krokiety, mięsa pieczone, pasztet, sałatki, śledzie · Zamów do 17.12, odbiór 23.12 do 18:00",
-    price: "od 13 zł / szt.",
-    href: "/garmazerka-swiateczna",
-    linkLabel: "Pełny cennik",
-  },
 ];
 
 export default function SeasonalOffersSection() {
+  const variants = SHOW_WIGILIA_OFFER
+    ? [...WIGILIA_VARIANTS, ...OKOLICZNOSCIOWE_VARIANTS]
+    : OKOLICZNOSCIOWE_VARIANTS;
+
   return (
     <section className="w-full bg-[var(--bg-surface)] py-20 lg:py-28 border-y border-[var(--border-hairline)]">
       <div className="mx-auto max-w-[1200px] px-5 md:px-8">
@@ -40,21 +69,23 @@ export default function SeasonalOffersSection() {
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-[var(--brand-accent)]"
               />
-              Sezon świąteczny 2026
+              {SHOW_WIGILIA_OFFER ? "Oferty dla grup 2026/2027" : "Oferta 2026/2027"}
             </p>
             <h2 className="font-heading text-3xl md:text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-[var(--text-ink)]">
-              Wigilie i garmażerka wigilijna
+              {SHOW_WIGILIA_OFFER
+                ? "Spotkania wigilijne i przyjęcia okolicznościowe"
+                : "Przyjęcia okolicznościowe"}
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
-              Organizujemy kameralne spotkania firmowe i rodzinne w lokalu oraz
-              przygotowujemy tradycyjne potrawy na domowy stół.
+              Organizujemy chrzciny, komunie, urodziny, rocznice oraz kameralne
+              spotkania firmowe w lokalu przy ul. Jaracza 77B.
             </p>
           </div>
 
           {/* Right column: Compact hairline table */}
           <div className="lg:col-span-8">
             <div className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
-              {SEASONAL_VARIANTS.map((variant) => (
+              {variants.map((variant) => (
                 <div
                   key={variant.name}
                   className="py-5 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-baseline sm:gap-4"

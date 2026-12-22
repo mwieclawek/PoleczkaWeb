@@ -14,8 +14,9 @@ import { useReservationModal } from "@/components/ReservationModalContext";
 const desktopLinks = [
   { label: "Menu", href: "/#menu" },
   { label: "O nas", href: "/#about" },
-  { label: "Wigilia", href: "/oferta-wigilijna" },
-  { label: "Garmażerka wigilijna", href: "/garmazerka-swiateczna" },
+  // Ukryte poza sezonem świątecznym - gotowe na kolejny rok:
+  // { label: "Wigilia", href: "/oferta-wigilijna" },
+  { label: "Oferta okolicznościowa", href: "/oferta-okolicznosciowa" },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
 ];
@@ -23,8 +24,9 @@ const desktopLinks = [
 const mobileLinks = [
   { label: "Menu", href: "/#menu" },
   { label: "O nas", href: "/#about" },
-  { label: "Oferta wigilijna 2026", href: "/oferta-wigilijna" },
-  { label: "Garmażerka wigilijna 2026", href: "/garmazerka-swiateczna" },
+  // Ukryte poza sezonem świątecznym - gotowe na kolejny rok:
+  // { label: "Oferta wigilijna 2026", href: "/oferta-wigilijna" },
+  { label: "Oferta okolicznościowa 2026/2027", href: "/oferta-okolicznosciowa" },
   { label: "Zamów online", href: "/zamow-online" },
   { label: "Kontakt", href: "/#contact" },
 ];

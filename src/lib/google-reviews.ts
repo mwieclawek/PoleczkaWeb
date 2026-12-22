@@ -63,9 +63,9 @@ export const DEFAULT_GOOGLE_MAPS_URL =
   "https://maps.google.com/?q=Bistro+Poleczka+ul.+Stefana+Jaracza+77B+Wroc%C5%82aw";
 
 /**
- * Shared cache TTL for Google Places API (New): 12 hours (2 requests/day).
+ * Shared cache TTL for Google Places API (New): 3 hours (8 requests/day).
  */
-const GOOGLE_PLACES_REVALIDATE_SECONDS = 43200;
+const GOOGLE_PLACES_REVALIDATE_SECONDS = 10800;
 
 const MON_TO_SUN_DAYS: Array<{ dayIndex: number; name: string }> = [
   { dayIndex: 1, name: "Poniedziałek" },
@@ -310,7 +310,7 @@ export function mapGoogleOpeningHoursToSlots(
 
 /**
  * Shared server-cached fetch to Google Places API (New).
- * Uses a single FieldMask for reviews, regularOpeningHours, and currentOpeningHours (12h cache = 2 calls/day).
+ * Uses a single FieldMask for reviews, regularOpeningHours, and currentOpeningHours (3h cache = 8 calls/day).
  */
 async function fetchGooglePlaceDetails(): Promise<PlacesNewResponse | null> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY?.trim();
@@ -354,7 +354,7 @@ async function fetchGooglePlaceDetails(): Promise<PlacesNewResponse | null> {
 
 /**
  * Fetches live opening hours (regular weekly schedule + current 7-day holiday overrides)
- * from Google Places API (New), cached for 12 hours and shared with `getGoogleReviews()`.
+ * from Google Places API (New), cached for 3 hours and shared with `getGoogleReviews()`.
  */
 export async function getGoogleOpeningHours(): Promise<
   OpeningHourSlot[] | null
@@ -446,7 +446,7 @@ function buildSanityFallback(
 
 /**
  * Fetches live rating, review count, and up to 3 verbatim 5-star reviews
- * from Google Places API (New) with 12h Next.js server cache.
+ * from Google Places API (New) with 3h Next.js server cache.
  * Never returns fabricated/hardcoded fallback quotes.
  */
 export async function getGoogleReviews(options?: {
