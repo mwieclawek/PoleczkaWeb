@@ -2,7 +2,7 @@ import { client } from "@/sanity/client";
 import { getGoogleOpeningHours } from "@/lib/google-reviews";
 import type { HeroData } from "@/components/sections/HeroClient";
 import type { AboutData } from "@/components/sections/AboutClient";
-import type { MenuSectionData } from "@/components/sections/MenuSectionClient";
+import type { MenuSectionData } from "@/data/catalog";
 import type { ContactData } from "@/components/sections/ContactClient";
 import type { SiteSettingsData } from "@/components/sections/FooterClient";
 
@@ -58,10 +58,17 @@ export async function getAboutData(): Promise<AboutData | null> {
     .catch(() => null);
 }
 
-export async function getMenuData(): Promise<MenuSectionData | null> {
+export async function getMenuData(options?: {
+  bypassCache?: boolean;
+}): Promise<MenuSectionData | null> {
+  const fetchOptions = options?.bypassCache
+    ? { cache: "no-store" as const }
+    : { next: { revalidate: 60 } };
+
   return client
     .fetch<MenuSectionData | null>(
       `*[_type == "menuSection"] | order(_updatedAt desc)[0]{
+        _updatedAt,
         seasonTag,
         title,
         description,
@@ -86,7 +93,7 @@ export async function getMenuData(): Promise<MenuSectionData | null> {
         }
       }`,
       {},
-      { next: { revalidate: 60 } }
+      fetchOptions
     )
     .catch(() => null);
 }

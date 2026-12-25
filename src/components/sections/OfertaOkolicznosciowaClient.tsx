@@ -12,304 +12,23 @@ import {
   Wine,
 } from "lucide-react";
 
-type PackageId = "opcja-a" | "opcja-b" | "opcja-c";
+import {
+  OKOLICZNOSCIOWE_OFFERS,
+  OKOLICZNOSCIOWE_ORG_INFO,
+  type OrgInfoItem,
+} from "@/data/catalog";
 
-interface MenuCategory {
-  title: string;
-  rule: string;
-  servingType: "jednoporcjowo" | "wieloporcjowo" | "w cenie";
-  items: string[];
-}
-
-interface PackageData {
-  id: PackageId;
-  name: string;
-  tagline: string;
-  price: number;
-  duration: string;
-  categories: MenuCategory[];
-}
-
-const packages: PackageData[] = [
-  {
-    id: "opcja-a",
-    name: "Opcja A",
-    tagline: "Uroczysty obiad serwowany na talerzach",
-    price: 170,
-    duration: "2,5 – 3,5 h",
-    categories: [
-      {
-        title: "Zupa",
-        rule: "Wybierz 1 · Serwowana w wazie",
-        servingType: "wieloporcjowo",
-        items: [
-          "Rosół z naleśnikiem razowym lub makaronem",
-          "Krem z białych warzyw z grzankami",
-        ],
-      },
-      {
-        title: "Dania główne",
-        rule: "Wybierz 1 · Serwowane na talerzach",
-        servingType: "jednoporcjowo",
-        items: [
-          "Pieczeń wieprzowa w sosie z kluskami śląskimi",
-          "Filet z kurczaka w płatkach kukurydzianych z pieczonymi ziemniakami",
-          "Schabowy z ziemniakami z koperkiem",
-          "Dorsz w sosie porowym z kremową kaszą pęczak",
-        ],
-      },
-      {
-        title: "Dodatki",
-        rule: "Wybierz 3 · Serwowane w miskach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Buraczki z cebulką",
-          "Surówka z kiszonej kapusty",
-          "Surówka z pora, marchewki i jabłka",
-          "Colesław biały",
-          "Colesław czerwony",
-          "Marchewka z groszkiem",
-          "Warzywa na gorąco z emulsją maślaną",
-        ],
-      },
-      {
-        title: "Deser",
-        rule: "Wybierz 1 · Serwowany na talerzach",
-        servingType: "jednoporcjowo",
-        items: ["Owoce pod kruszonką", "Sernik", "Szarlotka z lodami"],
-      },
-      {
-        title: "Napoje",
-        rule: "W cenie pakietu · Możliwość alkoholu (piwo i wino) po uzgodnieniu",
-        servingType: "w cenie",
-        items: ["Woda", "Kawa", "Herbata"],
-      },
-    ],
-  },
-  {
-    id: "opcja-b",
-    name: "Opcja B",
-    tagline: "Przystawka, obiad na paterach i domowe ciasta",
-    price: 190,
-    duration: "3 – 4 h",
-    categories: [
-      {
-        title: "Przystawka",
-        rule: "Wybierz 1 szt. · Serwowana na porcje",
-        servingType: "jednoporcjowo",
-        items: [
-          "Tatar ze śledzia z musztardą francuską, jabłkiem i rzodkiewką",
-          "Wytrawna tarta z szalotką, kozim serem, tymiankiem i miodem",
-          "Sałatka Cezar",
-        ],
-      },
-      {
-        title: "Zupa",
-        rule: "Wybierz 1 · Serwowana w wazie",
-        servingType: "wieloporcjowo",
-        items: [
-          "Rosół z naleśnikiem razowym lub makaronem",
-          "Krem z białych warzyw z grzankami",
-        ],
-      },
-      {
-        title: "Dania mięsne",
-        rule: "Wybierz 2 · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Pieczeń wieprzowa w sosie",
-          "Filet z kurczaka w płatkach kukurydzianych",
-          "Schabowy",
-          "Dorsz w sosie porowym",
-          "Rolada Śląska",
-          "De Volaille",
-        ],
-      },
-      {
-        title: "Dodatki skrobiowe",
-        rule: "Wybierz 2 · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Kluski śląskie",
-          "Pieczone ziemniaki",
-          "Puree ziemniaczane",
-          "Kremowe kaszotto",
-          "Frytki",
-        ],
-      },
-      {
-        title: "Dodatki",
-        rule: "Wybierz 3 · Serwowane w miskach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Buraczki z cebulką",
-          "Buraczki zasmażane",
-          "Surówka z kiszonej kapusty",
-          "Surówka z pora, marchewki i jabłka",
-          "Colesław biały",
-          "Colesław czerwony",
-          "Marchewka z groszkiem",
-          "Sałatka zielona z winegretem",
-          "Warzywa na gorąco z emulsją maślaną",
-          "Grillowane warzywa",
-        ],
-      },
-      {
-        title: "Ciasto",
-        rule: "Wybierz 2 · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Sernik",
-          "Brownie",
-          "Drożdżówka z owocami i kruszonką",
-          "Szarlotka",
-          "Marchewkowe",
-        ],
-      },
-      {
-        title: "Napoje",
-        rule: "W cenie pakietu · Możliwość alkoholu (piwo i wino) po uzgodnieniu",
-        servingType: "w cenie",
-        items: ["Woda", "Kawa", "Herbata", "Kompot"],
-      },
-    ],
-  },
-  {
-    id: "opcja-c",
-    name: "Opcja C",
-    tagline: "Pełne przyjęcie z finger food i zakąskami",
-    price: 210,
-    duration: "4 – 5 h",
-    categories: [
-      {
-        title: "Zupa",
-        rule: "Wybierz 1 · Serwowana w wazie",
-        servingType: "wieloporcjowo",
-        items: [
-          "Rosół z naleśnikiem razowym lub makaronem",
-          "Krem z białych warzyw z grzankami",
-          "Krem z zielonych szparagów",
-        ],
-      },
-      {
-        title: "Dania mięsne",
-        rule: "Wybierz 2 · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Pieczeń wieprzowa w sosie",
-          "Filet z kurczaka w płatkach kukurydzianych",
-          "Schabowy",
-          "Dorsz w sosie porowym",
-          "Rolada Śląska",
-          "De Volaille",
-        ],
-      },
-      {
-        title: "Dodatki skrobiowe",
-        rule: "Wybierz 2 · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Kluski śląskie",
-          "Pieczone ziemniaki",
-          "Puree ziemniaczane",
-          "Kremowe kaszotto",
-          "Frytki",
-        ],
-      },
-      {
-        title: "Dodatki",
-        rule: "Wybierz 3 · Serwowane w miskach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Buraczki z cebulką",
-          "Buraczki zasmażane",
-          "Surówka z kiszonej kapusty",
-          "Surówka z pora, marchewki i jabłka",
-          "Colesław biały",
-          "Colesław czerwony",
-          "Sałatka zielona z winegretem",
-          "Marchewka z groszkiem",
-          "Warzywa na gorąco z emulsją maślaną",
-          "Grillowane warzywa",
-        ],
-      },
-      {
-        title: "Ciasto",
-        rule: "Wybierz 2 · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Sernik",
-          "Brownie",
-          "Drożdżówka z owocami i kruszonką",
-          "Szarlotka",
-          "Marchewkowe",
-        ],
-      },
-      {
-        title: "Finger food",
-        rule: "Wybierz 3 szt. · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Krokieciki z serem bursztyn na dipie ziołowym",
-          "Faszerowane daktyle pieczone w boczku",
-          "Tartaletki z serkiem śmietankowym i glazurowaną rzodkiewką",
-          "Tartaletki z gruszką i serem z niebieską pleśnią",
-          "Koreczki z camembertem i figą",
-          "Kulki twarogowe z burakiem i orzechem włoskim",
-          "Sakiewki z ciasta filo z camembertem i pesto pietruszkowym",
-          "Sakiewki z ciasta filo z karmelizowaną cebulą i serem z niebieską pleśnią",
-        ],
-      },
-      {
-        title: "Zakąski",
-        rule: "Wybierz 2 szt. · Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Tabbouleh",
-          "Sałatka z pieczonym kurczakiem i selerem naciowym",
-          "Sałatka z makaronem orzo, pesto i suszonymi pomidorami",
-          "Caprese",
-          "Sałatka jarzynowa",
-          "Sałatka ziemniaczana",
-          "Sałata z octem i śmietaną",
-          "Zielona sałatka z winegretem",
-        ],
-      },
-      {
-        title: "Napoje",
-        rule: "W cenie pakietu · Możliwość alkoholu (piwo i wino) po uzgodnieniu",
-        servingType: "w cenie",
-        items: ["Woda z cytryną", "Kawa", "Herbata", "Kompot"],
-      },
-    ],
-  },
-];
-
-const orgInfoItems = [
-  {
-    icon: Users,
-    title: "Przyjęcia rodzinne i firmowe",
-    text: "Organizujemy chrzciny, komunie, urodziny, rocznice, obiady rodzinne oraz kameralne spotkania biznesowe. Skontaktuj się z nami, a dopasujemy układ sali i menu do wielkości grupy.",
-  },
-  {
-    icon: Utensils,
-    title: "Rezerwacja na wyłączność",
-    text: "Przy odpowiedniej liczbie gości istnieje możliwość wynajęcia całego lokalu na wyłączność dla Twojej rodziny lub firmy.",
-  },
-  {
-    icon: Salad,
-    title: "Diety i alergie",
-    text: "Poinformuj nas z wyprzedzeniem o diecie wegetariańskiej, wegańskiej, bezglutenowej czy alergiach – chętnie przygotujemy dedykowane porcje.",
-  },
-  {
-    icon: Wine,
-    title: "Alkohol (piwo i wino)",
-    text: "Istnieje możliwość zamówienia alkoholu – piwa oraz wina – po wcześniejszym uzgodnieniu szczegółów podczas rezerwacji.",
-  },
-];
+const ORG_INFO_ICONS: Record<OrgInfoItem["id"], typeof Users> = {
+  group: Users,
+  exclusive: Utensils,
+  diet: Salad,
+  alcohol: Wine,
+};
 
 export default function OfertaOkolicznosciowaClient() {
-  const [activePkg, setActivePkg] = useState<PackageId>("opcja-a");
+  const [activePkg, setActivePkg] = useState<string>(
+    OKOLICZNOSCIOWE_OFFERS[0]?.uiPackageId ?? "opcja-a"
+  );
 
   return (
     <div className="bg-[var(--bg-canvas)] text-[var(--text-ink)]">
@@ -392,17 +111,17 @@ export default function OfertaOkolicznosciowaClient() {
             aria-label="Pakiety okolicznościowe"
             className="mb-12 grid grid-cols-1 gap-4 md:grid-cols-3"
           >
-            {packages.map((pkg) => {
-              const isSelected = activePkg === pkg.id;
+            {OKOLICZNOSCIOWE_OFFERS.map((pkg) => {
+              const isSelected = activePkg === pkg.uiPackageId;
               return (
                 <button
                   key={pkg.id}
                   type="button"
                   role="tab"
-                  id={`okolicznosciowa-tab-${pkg.id}`}
+                  id={`okolicznosciowa-tab-${pkg.uiPackageId}`}
                   aria-selected={isSelected}
-                  aria-controls={`okolicznosciowa-panel-${pkg.id}`}
-                  onClick={() => setActivePkg(pkg.id)}
+                  aria-controls={`okolicznosciowa-panel-${pkg.uiPackageId}`}
+                  onClick={() => setActivePkg(pkg.uiPackageId)}
                   className={`rounded-[4px] border p-6 text-left transition-colors cursor-pointer flex flex-col justify-between ${
                     isSelected
                       ? "border-[var(--brand-primary)] bg-[#FFFFFF]"
@@ -411,16 +130,16 @@ export default function OfertaOkolicznosciowaClient() {
                 >
                   <div>
                     <span className="block font-heading text-2xl font-medium text-[var(--text-ink)]">
-                      {pkg.name}
+                      {pkg.uiName}
                     </span>
                     <span className="mt-1 block text-xs text-[var(--text-muted)]">
-                      {pkg.tagline}
+                      {pkg.uiTagline}
                     </span>
                   </div>
                   <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-t border-[var(--border-hairline)] pt-3">
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-2xl font-semibold tabular-nums text-[var(--brand-primary)]">
-                        {pkg.price} zł
+                        {pkg.pricePerPersonGross} zł
                       </span>
                       <span className="text-xs text-[var(--text-muted)]">
                         / os.
@@ -428,7 +147,7 @@ export default function OfertaOkolicznosciowaClient() {
                     </div>
                     <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-[var(--text-muted)]">
                       <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
-                      {pkg.duration}
+                      {pkg.durationLabel}
                     </span>
                   </div>
                 </button>
@@ -437,14 +156,14 @@ export default function OfertaOkolicznosciowaClient() {
           </div>
 
           {/* Package Panels - all rendered in DOM for SEO */}
-          {packages.map((pkg) => {
-            const isActive = activePkg === pkg.id;
+          {OKOLICZNOSCIOWE_OFFERS.map((pkg) => {
+            const isActive = activePkg === pkg.uiPackageId;
             return (
               <div
                 key={pkg.id}
-                id={`okolicznosciowa-panel-${pkg.id}`}
+                id={`okolicznosciowa-panel-${pkg.uiPackageId}`}
                 role="tabpanel"
-                aria-labelledby={`okolicznosciowa-tab-${pkg.id}`}
+                aria-labelledby={`okolicznosciowa-tab-${pkg.uiPackageId}`}
                 className={
                   isActive
                     ? "rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 sm:p-10 block"
@@ -454,43 +173,43 @@ export default function OfertaOkolicznosciowaClient() {
                 <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#5D0B29]/20 pb-5 sm:flex-row sm:items-baseline">
                   <div>
                     <h3 className="font-heading text-2xl sm:text-3xl font-medium text-[var(--text-ink)]">
-                      {pkg.name}
+                      {pkg.uiName}
                     </h3>
                     <p className="mt-1 text-sm text-[var(--text-muted)]">
-                      {pkg.tagline}
+                      {pkg.uiTagline}
                     </p>
                   </div>
                   <div className="flex items-center gap-4 text-sm tabular-nums text-[var(--text-muted)] shrink-0">
                     <span className="font-semibold text-[var(--text-ink)]">
-                      {pkg.price} zł / os.
+                      {pkg.pricePerPersonGross} zł / os.
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>Czas: {pkg.duration}</span>
+                    <span>Czas: {pkg.durationLabel}</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
-                  {pkg.categories.map((cat) => (
-                    <div key={cat.title}>
+                  {pkg.sections.map((section) => (
+                    <div key={section.id}>
                       <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-2.5">
                         <h4 className="font-heading text-xl font-medium text-[var(--text-ink)]">
-                          {cat.title}
+                          {section.title}
                         </h4>
                         <span className="rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)] shrink-0">
-                          {cat.servingType}
+                          {section.uiServingBadge}
                         </span>
                       </div>
                       <p className="mt-2 text-xs text-[var(--text-muted)]">
-                        {cat.rule}
+                        {section.uiRule}
                       </p>
 
                       <ul className="mt-3 divide-y divide-[var(--border-hairline)]">
-                        {cat.items.map((item) => (
+                        {section.options.map((option) => (
                           <li
-                            key={item}
+                            key={option.id}
                             className="py-2 text-sm text-[var(--text-ink)]"
                           >
-                            {item}
+                            {option.name}
                           </li>
                         ))}
                       </ul>
@@ -503,7 +222,7 @@ export default function OfertaOkolicznosciowaClient() {
                     Zapytania o ten pakiet:{" "}
                     <a
                       href={`mailto:kontakt@bistropoleczka.pl?subject=Zapytanie%20o%20ofert%C4%99%20okoliczno%C5%9Bciow%C4%85:%20${encodeURIComponent(
-                        pkg.name
+                        pkg.uiName
                       )}`}
                       className="font-medium text-[var(--text-ink)] underline underline-offset-4"
                     >
@@ -514,7 +233,7 @@ export default function OfertaOkolicznosciowaClient() {
                   <div className="flex flex-wrap items-center gap-3">
                     <a
                       href={`mailto:kontakt@bistropoleczka.pl?subject=Zapytanie%20o%20ofert%C4%99%20okoliczno%C5%9Bciow%C4%85:%20${encodeURIComponent(
-                        pkg.name
+                        pkg.uiName
                       )}`}
                       className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] whitespace-nowrap"
                     >
@@ -553,22 +272,25 @@ export default function OfertaOkolicznosciowaClient() {
 
             <div className="lg:col-span-8">
               <ul className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
-                {orgInfoItems.map((item) => (
-                  <li key={item.title} className="flex items-start gap-4 py-5">
-                    <item.icon
-                      className="mt-1 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
-                      strokeWidth={1.5}
-                    />
-                    <div>
-                      <h4 className="text-sm font-semibold text-[var(--text-ink)]">
-                        {item.title}
-                      </h4>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                        {item.text}
-                      </p>
-                    </div>
-                  </li>
-                ))}
+                {OKOLICZNOSCIOWE_ORG_INFO.map((item) => {
+                  const Icon = ORG_INFO_ICONS[item.id];
+                  return (
+                    <li key={item.id} className="flex items-start gap-4 py-5">
+                      <Icon
+                        className="mt-1 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+                        strokeWidth={1.5}
+                      />
+                      <div>
+                        <h4 className="text-sm font-semibold text-[var(--text-ink)]">
+                          {item.title}
+                        </h4>
+                        <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+                          {item.text}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

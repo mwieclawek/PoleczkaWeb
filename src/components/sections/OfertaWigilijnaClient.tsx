@@ -12,230 +12,23 @@ import {
   Wine,
 } from "lucide-react";
 
-type PackageId = "standard" | "biesiada";
+import {
+  WIGILIA_OFFERS,
+  WIGILIA_ORG_INFO,
+  type OrgInfoItem,
+} from "@/data/catalog";
 
-interface MenuCategory {
-  title: string;
-  rule: string;
-  servingType: "jednoporcjowo" | "wieloporcjowo";
-  items: string[];
-}
-
-interface PackageData {
-  id: PackageId;
-  name: string;
-  price: number;
-  duration: string;
-  categories: MenuCategory[];
-}
-
-const packages: PackageData[] = [
-  {
-    id: "standard",
-    name: "Spotkanie Wigilijne",
-    price: 160,
-    duration: "2,5 – 3,5 h",
-    categories: [
-      {
-        title: "Przystawka",
-        rule: "Wybierz 1 szt. · Serwowana jednoporcjowo",
-        servingType: "jednoporcjowo",
-        items: [
-          "Tatar ze śledzia z musztardą francuską, jabłkiem i rzodkiewką",
-          "Wytrawna tarta z szalotką, kozim serem, tymiankiem i miodem",
-        ],
-      },
-      {
-        title: "Zupa",
-        rule: "Wybierz 1 szt. · Serwowana jednoporcjowo",
-        servingType: "jednoporcjowo",
-        items: [
-          "Barszcz czerwony czysty z uszkami",
-          "Barszcz czerwony czysty z pasztecikiem drożdżowym z kapustą i grzybami",
-        ],
-      },
-      {
-        title: "Drugie danie",
-        rule: "Wybierz 1 szt. · Serwowane jednoporcjowo",
-        servingType: "jednoporcjowo",
-        items: [
-          "Pierogi ruskie",
-          "Pierogi z kapustą i grzybami",
-          "Pierogi z kaszą gryczaną i wędzonym twarogiem",
-          "Dorsz w sosie porowym z puree ziemniaczanym",
-          "Krokiety z kapustą i grzybami",
-          "Krokiety z mięsem i kapustą",
-          "Gołąbki z mięsem z sosem pomidorowym lub grzybowym",
-          "Gołąbki wege z sosem pomidorowym lub grzybowym",
-          "Ryba po grecku z pieczonymi ziemniakami",
-          "Polędwiczka wieprzowa w sosie chrzanowym z kluskami śląskimi",
-          "Polędwiczka wieprzowa w sosie z zielonego pieprzu z kluskami śląskimi",
-          "Bigos w chlebie",
-        ],
-      },
-      {
-        title: "Dodatki warzywne",
-        rule: "Wybierz 3 szt. · Dodatki serwowane są wieloporcjowo",
-        servingType: "wieloporcjowo",
-        items: [
-          "Kapusta z grochem",
-          "Biała fasola z masłem i rozmarynem",
-          "Buraczki z cebulką na zimno",
-          "Buraczki z chrzanem na ciepło",
-          "Surówka z kiszonej kapusty",
-          "Surówka z marchewki i jabłka",
-          "Mix gotowanych warzyw z masłem",
-          "Sałatka ziemniaczana",
-          "Sałatka ze świeżych warzyw z winagretem",
-          "Carpaccio z buraka z sosem balsamicznym i rukolą",
-          "Śledzie w śmietanie",
-          "Śledzie w porach z orzechami włoskimi",
-          "Śledzie z czerwoną cebulą i suszonymi pomidorami",
-        ],
-      },
-      {
-        title: "Desery",
-        rule: "Wybierz 1 szt. · Serwowane jednoporcjowo",
-        servingType: "jednoporcjowo",
-        items: ["Makowiec", "Piernik", "Ciasto marchewkowe", "Sernik"],
-      },
-      {
-        title: "Napoje",
-        rule: "Wybierz 2 szt. · Możliwość alkoholu (piwo i wino) po uzgodnieniu",
-        servingType: "jednoporcjowo",
-        items: ["Kompot", "Kompot z suszu", "Woda z cytryną", "Kawa / herbata"],
-      },
-    ],
-  },
-  {
-    id: "biesiada",
-    name: "Spotkanie wigilijne biesiadne",
-    price: 200,
-    duration: "4 – 5 h",
-    categories: [
-      {
-        title: "Zupa",
-        rule: "Wybierz 1 szt. · Zupa serwowana jest wieloporcjowo w wazie",
-        servingType: "wieloporcjowo",
-        items: [
-          "Barszcz czerwony czysty",
-          "Barszcz czerwony czysty z pasztecikiem drożdżowym z kapustą i grzybami",
-          "Barszcz z burakami i tłuczonymi ziemniakami",
-          "Grzybowa",
-        ],
-      },
-      {
-        title: "Drugie danie",
-        rule: "Wybierz 3 szt. · Serwowane wieloporcjowo na paterach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Pierogi ruskie",
-          "Pierogi z kapustą i grzybami",
-          "Pierogi z kaszą gryczaną i wędzonym twarogiem",
-          "Karp smażony",
-          "Krokiety z kapustą i grzybami",
-          "Krokiety z mięsem i kapustą",
-          "Gołąbki z mięsem z sosem pomidorowym lub grzybowym",
-          "Gołąbki wege z sosem pomidorowym lub grzybowym",
-          "Ryba po grecku",
-          "Polędwiczka wieprzowa w sosie chrzanowym",
-          "Polędwiczka wieprzowa w sosie z zielonego pieprzu",
-          "Bigos",
-        ],
-      },
-      {
-        title: "Dodatki skrobiowe",
-        rule: "Wybierz 1–2 szt. · Dodatki skrobiowe serwowane wieloporcjowo na półmiskach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Ziemniaki z masłem i koperkiem",
-          "Puree ziemniaczane",
-          "Kluski śląskie z masłem i szczypiorkiem",
-          "Frytki",
-        ],
-      },
-      {
-        title: "Dodatki warzywne",
-        rule: "Wybierz 3 szt. · Dodatki warzywne serwowane wieloporcjowo na półmiskach",
-        servingType: "wieloporcjowo",
-        items: [
-          "Kapusta z grochem",
-          "Biała fasola z masłem i rozmarynem",
-          "Buraczki z cebulką na zimno",
-          "Buraczki z chrzanem na ciepło",
-          "Surówka z kiszonej kapusty",
-          "Surówka z marchewki i jabłka",
-          "Mix gotowanych warzyw z masłem",
-          "Sałatka ziemniaczana",
-          "Sałatka ze świeżych warzyw z winagretem",
-          "Carpaccio z buraka z sosem balsamicznym i rukolą",
-          "Śledzie w śmietanie",
-          "Śledzie w porach z orzechami włoskimi",
-          "Śledzie z czerwoną cebulą i suszonymi pomidorami",
-        ],
-      },
-      {
-        title: "Zakąski",
-        rule: "Wybierz 5 szt. · Po 1 sztuce z każdej wybranej pozycji na osobę",
-        servingType: "wieloporcjowo",
-        items: [
-          "Paszteciki drożdżowe z kapustą i grzybami",
-          "Paszteciki drożdżowe z pieczarkami i serem",
-          "Paszteciki z ciasta francuskiego ze szpinakiem i fetą",
-          "Daktyle w bekonie",
-          "Tartaletki z serkiem śmietankowym i grzybami na maśle",
-          "Tartaletki z gruszką i serem z niebieską pleśnią",
-          "Koreczki z camembertem i figą",
-          "Kulki twarogowe z burakiem i orzechem włoskim",
-          "Kanapeczki z serkiem śmietankowym i łososiem",
-          "Kanapeczki ze śledziem, burakiem i cebulą czerwoną",
-          "Jaja faszerowane",
-          "Sakiewki z ciasta filo z camembertem i pesto pietruszkowym",
-          "Sakiewki z ciasta filo z karmelizowaną cebulą i serem z niebieską pleśnią",
-          "Kutia w tartaletce z ciasta filo",
-        ],
-      },
-      {
-        title: "Desery",
-        rule: "Wybierz 2 szt. · Po 2 kawałki na osobę. Serwowane na paterach",
-        servingType: "wieloporcjowo",
-        items: ["Makowiec", "Piernik", "Ciasto marchewkowe", "Sernik"],
-      },
-      {
-        title: "Napoje",
-        rule: "Wybierz 2 szt. · Możliwość alkoholu (piwo i wino) po uzgodnieniu",
-        servingType: "jednoporcjowo",
-        items: ["Kompot", "Kompot z suszu", "Woda z cytryną", "Kawa / herbata"],
-      },
-    ],
-  },
-];
-
-const orgInfoItems = [
-  {
-    icon: Users,
-    title: "Wielkość grupy",
-    text: "Oferta skierowana jest do grup liczących co najmniej 10 osób. Jeśli planujesz spotkanie w mniejszym gronie, skontaktuj się z nami – sprawdzimy dostępne możliwości.",
-  },
-  {
-    icon: Utensils,
-    title: "Rezerwacja na wyłączność",
-    text: "Istnieje możliwość wynajęcia całego lokalu na wyłączność dla Twojej firmy lub rodziny przy odpowiedniej wielkości grupy.",
-  },
-  {
-    icon: Salad,
-    title: "Diety i alergie",
-    text: "Poinformuj nas z wyprzedzeniem o diecie wegetariańskiej, wegańskiej, bezglutenowej czy alergiach – chętnie przygotujemy dedykowane porcje.",
-  },
-  {
-    icon: Wine,
-    title: "Alkohol (piwo i wino)",
-    text: "Istnieje możliwość zamówienia alkoholu – piwa oraz wina – po wcześniejszym uzgodnieniu szczegółów podczas rezerwacji.",
-  },
-];
+const ORG_INFO_ICONS: Record<OrgInfoItem["id"], typeof Users> = {
+  group: Users,
+  exclusive: Utensils,
+  diet: Salad,
+  alcohol: Wine,
+};
 
 export default function OfertaWigilijnaClient() {
-  const [activePkg, setActivePkg] = useState<PackageId>("standard");
+  const [activePkg, setActivePkg] = useState<string>(
+    WIGILIA_OFFERS[0]?.uiPackageId ?? "standard"
+  );
 
   return (
     <div className="bg-[var(--bg-canvas)] text-[var(--text-ink)]">
@@ -318,17 +111,17 @@ export default function OfertaWigilijnaClient() {
             aria-label="Pakiety wigilijne"
             className="mb-12 grid grid-cols-1 gap-4 md:grid-cols-2"
           >
-            {packages.map((pkg) => {
-              const isSelected = activePkg === pkg.id;
+            {WIGILIA_OFFERS.map((pkg) => {
+              const isSelected = activePkg === pkg.uiPackageId;
               return (
                 <button
                   key={pkg.id}
                   type="button"
                   role="tab"
-                  id={`wigilia-tab-${pkg.id}`}
+                  id={`wigilia-tab-${pkg.uiPackageId}`}
                   aria-selected={isSelected}
-                  aria-controls={`wigilia-panel-${pkg.id}`}
-                  onClick={() => setActivePkg(pkg.id)}
+                  aria-controls={`wigilia-panel-${pkg.uiPackageId}`}
+                  onClick={() => setActivePkg(pkg.uiPackageId)}
                   className={`rounded-[4px] border p-6 text-left transition-colors cursor-pointer ${
                     isSelected
                       ? "border-[var(--brand-primary)] bg-[#FFFFFF]"
@@ -336,12 +129,12 @@ export default function OfertaWigilijnaClient() {
                   }`}
                 >
                   <span className="block font-heading text-2xl font-medium text-[var(--text-ink)]">
-                    {pkg.name}
+                    {pkg.uiName}
                   </span>
                   <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 border-t border-[var(--border-hairline)] pt-3">
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-2xl font-semibold tabular-nums text-[var(--brand-primary)]">
-                        {pkg.price} zł
+                        {pkg.pricePerPersonGross} zł
                       </span>
                       <span className="text-xs text-[var(--text-muted)]">
                         / osoba
@@ -349,7 +142,7 @@ export default function OfertaWigilijnaClient() {
                     </div>
                     <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-[var(--text-muted)]">
                       <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
-                      Czas: {pkg.duration}
+                      Czas: {pkg.durationLabel}
                     </span>
                   </div>
                 </button>
@@ -358,14 +151,14 @@ export default function OfertaWigilijnaClient() {
           </div>
 
           {/* Package Panels - all rendered in DOM for SEO */}
-          {packages.map((pkg) => {
-            const isActive = activePkg === pkg.id;
+          {WIGILIA_OFFERS.map((pkg) => {
+            const isActive = activePkg === pkg.uiPackageId;
             return (
               <div
                 key={pkg.id}
-                id={`wigilia-panel-${pkg.id}`}
+                id={`wigilia-panel-${pkg.uiPackageId}`}
                 role="tabpanel"
-                aria-labelledby={`wigilia-tab-${pkg.id}`}
+                aria-labelledby={`wigilia-tab-${pkg.uiPackageId}`}
                 className={
                   isActive
                     ? "rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 sm:p-10 block"
@@ -374,39 +167,39 @@ export default function OfertaWigilijnaClient() {
               >
                 <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#5D0B29]/20 pb-5 sm:flex-row sm:items-baseline">
                   <h3 className="font-heading text-2xl sm:text-3xl font-medium text-[var(--text-ink)]">
-                    {pkg.name}
+                    {pkg.uiName}
                   </h3>
                   <div className="flex items-center gap-4 text-sm tabular-nums text-[var(--text-muted)]">
                     <span className="font-semibold text-[var(--text-ink)]">
-                      {pkg.price} zł / os.
+                      {pkg.pricePerPersonGross} zł / os.
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>Czas: {pkg.duration}</span>
+                    <span>Czas: {pkg.durationLabel}</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
-                  {pkg.categories.map((cat) => (
-                    <div key={cat.title}>
+                  {pkg.sections.map((section) => (
+                    <div key={section.id}>
                       <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] pb-2.5">
                         <h4 className="font-heading text-xl font-medium text-[var(--text-ink)]">
-                          {cat.title}
+                          {section.title}
                         </h4>
                         <span className="rounded-[2px] border border-[var(--border-strong)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)] shrink-0">
-                          {cat.servingType}
+                          {section.uiServingBadge}
                         </span>
                       </div>
                       <p className="mt-2 text-xs text-[var(--text-muted)]">
-                        {cat.rule}
+                        {section.uiRule}
                       </p>
 
                       <ul className="mt-3 divide-y divide-[var(--border-hairline)]">
-                        {cat.items.map((item) => (
+                        {section.options.map((option) => (
                           <li
-                            key={item}
+                            key={option.id}
                             className="py-2 text-sm text-[var(--text-ink)]"
                           >
-                            {item}
+                            {option.name}
                           </li>
                         ))}
                       </ul>
@@ -418,7 +211,7 @@ export default function OfertaWigilijnaClient() {
                   <p className="text-sm text-[var(--text-muted)]">
                     Zapytania o ten pakiet:{" "}
                     <a
-                      href={`mailto:kontakt@bistropoleczka.pl?subject=Zapytanie%20o%20pakiet%20wigilijny:%20${encodeURIComponent(pkg.name)}`}
+                      href={`mailto:kontakt@bistropoleczka.pl?subject=Zapytanie%20o%20pakiet%20wigilijny:%20${encodeURIComponent(pkg.uiName)}`}
                       className="font-medium text-[var(--text-ink)] underline underline-offset-4"
                     >
                       kontakt@bistropoleczka.pl
@@ -427,7 +220,7 @@ export default function OfertaWigilijnaClient() {
 
                   <div className="flex flex-wrap items-center gap-3">
                     <a
-                      href={`mailto:kontakt@bistropoleczka.pl?subject=Zapytanie%20o%20pakiet%20wigilijny:%20${encodeURIComponent(pkg.name)}`}
+                      href={`mailto:kontakt@bistropoleczka.pl?subject=Zapytanie%20o%20pakiet%20wigilijny:%20${encodeURIComponent(pkg.uiName)}`}
                       className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-medium text-[#FFFCF5] transition-colors hover:bg-[var(--brand-primary-hover)] whitespace-nowrap"
                     >
                       <Mail className="h-4 w-4" strokeWidth={1.5} />
@@ -465,25 +258,28 @@ export default function OfertaWigilijnaClient() {
 
             <div className="lg:col-span-8">
               <ul className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
-                {orgInfoItems.map((item) => (
-                  <li
-                    key={item.title}
-                    className="flex items-start gap-4 py-5"
-                  >
-                    <item.icon
-                      className="mt-1 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
-                      strokeWidth={1.5}
-                    />
-                    <div>
-                      <h4 className="text-sm font-semibold text-[var(--text-ink)]">
-                        {item.title}
-                      </h4>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
-                        {item.text}
-                      </p>
-                    </div>
-                  </li>
-                ))}
+                {WIGILIA_ORG_INFO.map((item) => {
+                  const Icon = ORG_INFO_ICONS[item.id];
+                  return (
+                    <li
+                      key={item.id}
+                      className="flex items-start gap-4 py-5"
+                    >
+                      <Icon
+                        className="mt-1 h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+                        strokeWidth={1.5}
+                      />
+                      <div>
+                        <h4 className="text-sm font-semibold text-[var(--text-ink)]">
+                          {item.title}
+                        </h4>
+                        <p className="mt-1 text-sm leading-relaxed text-[var(--text-muted)]">
+                          {item.text}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

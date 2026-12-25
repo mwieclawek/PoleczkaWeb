@@ -1,62 +1,15 @@
 import React from "react";
 import Link from "next/link";
-
-/**
- * Zmień na `true` przed kolejnym sezonem świątecznym, aby ponownie wyświetlić
- * ofertę wigilijną obok przyjęć okolicznościowych.
- */
-const SHOW_WIGILIA_OFFER = false;
-
-const OKOLICZNOSCIOWE_VARIANTS = [
-  {
-    name: "Opcja A",
-    details:
-      "Zupa w wazie, danie główne na talerzach, 3 dodatki w miskach, deser, napoje · 2,5–3,5 h",
-    price: "170 zł / os.",
-    href: "/oferta-okolicznosciowa",
-    linkLabel: "Zobacz szczegóły",
-  },
-  {
-    name: "Opcja B",
-    details:
-      "Przystawka, zupa, 2 dania mięsne, dodatki skrobiowe i w miskach, ciasta, napoje · 3–4 h",
-    price: "190 zł / os.",
-    href: "/oferta-okolicznosciowa",
-    linkLabel: "Zobacz szczegóły",
-  },
-  {
-    name: "Opcja C",
-    details:
-      "Pełne przyjęcie z finger food, zakąskami, 2 daniami mięsnymi, ciastem i napojami · 4–5 h",
-    price: "210 zł / os.",
-    href: "/oferta-okolicznosciowa",
-    linkLabel: "Zobacz szczegóły",
-  },
-];
-
-const WIGILIA_VARIANTS = [
-  {
-    name: "Spotkanie Wigilijne",
-    details:
-      "Przystawka, zupa, danie główne, dodatki warzywne, deser, napoje · 2,5–3,5 h",
-    price: "160 zł / os.",
-    href: "/oferta-wigilijna",
-    linkLabel: "Oferta wigilijna",
-  },
-  {
-    name: "Spotkanie wigilijne biesiadne",
-    details:
-      "Serwis wieloporcjowy w wazach i na paterach, 5 zakąsek · 4–5 h",
-    price: "200 zł / os.",
-    href: "/oferta-wigilijna",
-    linkLabel: "Oferta wigilijna",
-  },
-];
+import {
+  OKOLICZNOSCIOWE_OFFERS,
+  SHOW_WIGILIA_OFFER,
+  WIGILIA_OFFERS,
+} from "@/data/catalog";
 
 export default function SeasonalOffersSection() {
   const variants = SHOW_WIGILIA_OFFER
-    ? [...WIGILIA_VARIANTS, ...OKOLICZNOSCIOWE_VARIANTS]
-    : OKOLICZNOSCIOWE_VARIANTS;
+    ? [...WIGILIA_OFFERS, ...OKOLICZNOSCIOWE_OFFERS]
+    : OKOLICZNOSCIOWE_OFFERS;
 
   return (
     <section className="w-full bg-[var(--bg-surface)] py-20 lg:py-28 border-y border-[var(--border-hairline)]">
@@ -87,21 +40,21 @@ export default function SeasonalOffersSection() {
             <div className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
               {variants.map((variant) => (
                 <div
-                  key={variant.name}
+                  key={variant.id}
                   className="py-5 grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-baseline sm:gap-4"
                 >
                   <div className="sm:col-span-6">
                     <h3 className="text-[15px] font-semibold text-[var(--text-ink)]">
-                      {variant.name}
+                      {variant.uiName}
                     </h3>
                     <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-muted)]">
-                      {variant.details}
+                      {variant.uiSummaryDetails}
                     </p>
                   </div>
 
                   <div className="sm:col-span-3 sm:text-right">
                     <span className="text-sm font-medium tabular-nums text-[var(--text-ink)]">
-                      {variant.price}
+                      {variant.pricePerPersonGross} zł / os.
                     </span>
                   </div>
 
@@ -110,7 +63,7 @@ export default function SeasonalOffersSection() {
                       href={variant.href}
                       className="text-sm font-medium text-[var(--brand-primary)] underline underline-offset-4 decoration-[var(--brand-primary)]/40 transition-colors hover:text-[var(--brand-primary-hover)] whitespace-nowrap"
                     >
-                      {variant.linkLabel} &rarr;
+                      {variant.uiLinkLabel} &rarr;
                     </Link>
                   </div>
                 </div>
