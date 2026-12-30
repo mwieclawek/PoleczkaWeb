@@ -1,31 +1,35 @@
-import { NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
+export {
+  createUnauthorizedAdminResponse,
+  isAuthorizedAdminRequest,
+} from "@/lib/admin-basic-auth";
 
-export function isAuthorizedAdminRequest(request: Request): boolean {
-  const authHeader = request.headers.get("authorization");
-  if (!authHeader) return false;
+export function isAuthorizedOpsHubCallback(request: Request): boolean {
+  const secrets = Array.from(
+    new Set(
+      [
+        process.env.OPSHUB_WEBHOOK_API_KEY?.trim(),
+        process.env.OPSHUB_CALLBACK_API_KEY?.trim(),
+      ].filter((value): value is string => Boolean(value))
+    )
+  );
 
-  const [scheme, authValue] = authHeader.split(" ");
-  if (scheme?.toLowerCase() !== "basic" || !authValue) return false;
+  if (secrets.length === 0) return false;
 
-  try {
-    const decoded = atob(authValue);
-    const separatorIdx = decoded.indexOf(":");
-    if (separatorIdx < 0) return false;
-
-    const user = decoded.slice(0, separatorIdx);
-    const pwd = decoded.slice(separatorIdx + 1);
-    const expectedPassword = process.env.ADMIN_PASSWORD || "BistroMPM26!";
-    return user === "admin" && pwd === expectedPassword;
-  } catch {
-    return false;
+  let providedToken = request.headers.get("x-api-key")?.trim() || "";
+  if (!providedToken) {
+    const authHeader = request.headers.get("authorization")?.trim() || "";
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
+    providedToken = match ? match[1].trim() : "";
   }
-}
 
-export function createUnauthorizedAdminResponse(): NextResponse {
-  return new NextResponse("Authentication Required", {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="Secure Area"',
-    },
+  if (!providedToken) return false;
+
+  const providedBuf = Buffer.from(providedToken, "utf8");
+
+  return secrets.some((secret) => {
+    const expectedBuf = Buffer.from(secret, "utf8");
+    if (providedBuf.length !== expectedBuf.length) return false;
+    return timingSafeEqual(providedBuf, expectedBuf);
   });
 }

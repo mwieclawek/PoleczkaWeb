@@ -5,6 +5,7 @@ export type ReservationStatus = "pending" | "confirmed" | "rejected";
 export interface ReservationNotifications {
   telegramSentAt?: string | null;
   receivedEmailSentAt?: string | null;
+  opsHubSyncedAt?: string | null;
   decisionStatus?: "confirmed" | "rejected" | null;
   decisionEmailSentAt?: string | null;
   decisionSmsSentAt?: string | null;
@@ -56,6 +57,9 @@ export function sanitizeNotifications(
   if (input.telegramSentAt !== undefined) out.telegramSentAt = input.telegramSentAt;
   if (input.receivedEmailSentAt !== undefined) {
     out.receivedEmailSentAt = input.receivedEmailSentAt;
+  }
+  if (input.opsHubSyncedAt !== undefined) {
+    out.opsHubSyncedAt = input.opsHubSyncedAt;
   }
   if (input.decisionStatus !== undefined) out.decisionStatus = input.decisionStatus;
   if (input.decisionEmailSentAt !== undefined) {

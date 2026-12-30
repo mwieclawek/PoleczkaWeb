@@ -94,3 +94,15 @@ env:
     availability:
       - BUILD
       - RUNTIME
+
+  # Integracja dwukierunkowa z OpsHub (rezerwacje)
+  # Odkomentuj i uzupełnij po wdrożeniu OpsHub na produkcję:
+  # - variable: OPSHUB_WEBHOOK_URL
+  #   value: "https://twoja-domena-opshub.pl/api/webhooks/website"
+  #   availability:
+  #     - RUNTIME
+
+  - variable: OPSHUB_WEBHOOK_API_KEY
+    secret: OPSHUB_WEBHOOK_API_KEY
+    availability:
+      - RUNTIME

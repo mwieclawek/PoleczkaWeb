@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   createUnauthorizedAdminResponse,
   isAuthorizedAdminRequest,
+  isAuthorizedOpsHubCallback,
 } from "@/lib/admin-auth";
 import { processReservationStatusChange } from "@/lib/reservation-notifications";
 import type { ReservationStoreItem } from "@/lib/reservations-store";
 
 export async function POST(req: NextRequest) {
-  if (!isAuthorizedAdminRequest(req)) {
+  const isAdmin = isAuthorizedAdminRequest(req);
+  const isOpsHub = isAuthorizedOpsHubCallback(req);
+
+  if (!isAdmin && !isOpsHub) {
     return createUnauthorizedAdminResponse();
   }
 
@@ -16,6 +20,7 @@ export async function POST(req: NextRequest) {
       id?: unknown;
       status?: unknown;
       reason?: unknown;
+      source?: unknown;
       reservation?: unknown;
     } | null;
 
@@ -41,11 +46,14 @@ export async function POST(req: NextRequest) {
         ? (body.reservation as Partial<ReservationStoreItem>)
         : undefined;
 
+    const source =
+      isOpsHub || body?.source === "opshub" ? "opshub" : "admin_panel";
+
     const result = await processReservationStatusChange({
       id: String(rawId),
       status: normalizedStatus,
       reason: typeof body?.reason === "string" ? body.reason : undefined,
-      source: "admin_panel",
+      source,
       fallbackReservation,
     });
 

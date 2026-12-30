@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import {
   createUnauthorizedAdminResponse,
   isAuthorizedAdminRequest,
-} from "@/lib/admin-auth";
+} from "@/lib/admin-basic-auth";
 
 export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();

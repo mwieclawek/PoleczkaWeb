@@ -11,6 +11,11 @@ import {
   type ReservationStatus,
   type ReservationStoreItem,
 } from "@/lib/reservations-store";
+import {
+  pushReservationStatusToOpsHub,
+  pushReservationToOpsHub,
+  type OpsHubWebhookResult,
+} from "@/lib/opshub";
 import { sendTelegramNotification } from "@/lib/telegram";
 
 export interface NewReservationInput {
@@ -38,7 +43,7 @@ export interface StatusChangeInput {
   id: string;
   status: "confirmed" | "rejected";
   reason?: string;
-  source: "admin_panel" | "telegram_webhook" | "script";
+  source: "admin_panel" | "telegram_webhook" | "opshub" | "script";
   fallbackReservation?: Partial<ReservationStoreItem>;
 }
 
@@ -242,6 +247,23 @@ export async function processNewReservation(
       }
     }
 
+    // 3. OpsHub webhook sync (strictly failure-isolated)
+    if (!currentNotifications.opsHubSyncedAt) {
+      try {
+        const opsHubRes = await pushReservationToOpsHub(itemToStore);
+        if (opsHubRes.ok && !opsHubRes.skipped) {
+          currentNotifications.opsHubSyncedAt = new Date().toISOString();
+        } else if (!opsHubRes.ok) {
+          errors.push(`opshub: ${opsHubRes.error || "webhook failed"}`);
+        }
+      } catch (err) {
+        console.error("[Notifications] OpsHub sync exception:", err);
+        errors.push(
+          `opshub: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+
     currentNotifications.lastError =
       errors.length > 0 ? errors.join("; ") : null;
     currentNotifications.updatedAt = new Date().toISOString();
@@ -421,15 +443,39 @@ export async function processReservationStatusChange(
       };
     }
 
+    const opsHubTask = async (): Promise<OpsHubWebhookResult> => {
+      if (input.source === "opshub") {
+        return { ok: true, skipped: true };
+      }
+      try {
+        return await pushReservationStatusToOpsHub({
+          id,
+          status: targetStatus,
+          reason: cleanReason,
+        });
+      } catch (err) {
+        console.error("[Notifications] OpsHub status sync exception:", err);
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : String(err),
+        };
+      }
+    };
+
     if (!reservation.email && !reservation.phone) {
       const missingErr = "Missing reservation contact data";
       console.error(
         `[Notifications] ${missingErr} for ${id} (source=${input.source})`
       );
+      const opsHubRes = await opsHubTask();
+      const missingErrors = [missingErr];
+      if (!opsHubRes.ok && !opsHubRes.skipped && opsHubRes.error) {
+        missingErrors.push(`opshub: ${opsHubRes.error}`);
+      }
       const missingNotifications = sanitizeNotifications({
         ...previousNotifications,
         decisionStatus: targetStatus,
-        lastError: missingErr,
+        lastError: missingErrors.join("; "),
         updatedAt: new Date().toISOString(),
       });
 
@@ -449,7 +495,7 @@ export async function processReservationStatusChange(
       };
     }
 
-    // Dispatch Email (Resend) and SMS (Zadarma) concurrently with strict failure isolation
+    // Dispatch Email (Resend), SMS (Zadarma), and OpsHub status webhook concurrently with strict failure isolation
     const emailTask = async (): Promise<EmailSendResult> => {
       if (!shouldSendEmail) {
         return { ok: true, sent: false, skipped: true };
@@ -497,7 +543,11 @@ export async function processReservationStatusChange(
       }
     };
 
-    const [emailRes, smsRes] = await Promise.all([emailTask(), smsTask()]);
+    const [emailRes, smsRes, opsHubRes] = await Promise.all([
+      emailTask(),
+      smsTask(),
+      opsHubTask(),
+    ]);
 
     const doneIso = new Date().toISOString();
     const errors: string[] = [];
@@ -507,6 +557,9 @@ export async function processReservationStatusChange(
     }
     if (!smsRes.sent && !smsRes.dryRun && !smsRes.skipped && smsRes.error) {
       errors.push(`sms: ${smsRes.error}`);
+    }
+    if (!opsHubRes.ok && !opsHubRes.skipped && opsHubRes.error) {
+      errors.push(`opshub: ${opsHubRes.error}`);
     }
 
     const finalNotifications = sanitizeNotifications({
